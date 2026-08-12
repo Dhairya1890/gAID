@@ -25,8 +25,8 @@ function bufferEvent(event: any) {
 // Listen to all workflow events and buffer them
 workflowEvents.on('event', bufferEvent);
 
-router.get('/', (_req, res) => {
-  const tasks = db.prepare('SELECT * FROM tasks ORDER BY created_at DESC').all();
+router.get('/', async (_req, res) => {
+  const tasks = await db`SELECT * FROM tasks ORDER BY created_at DESC`;
   res.json(tasks);
 });
 
@@ -37,10 +37,10 @@ router.post('/', async (req, res) => {
     const taskTitle = title || taskDescription.substring(0, 100);
     const taskId = uuidv4();
 
-    db.prepare(`
+    await db`
       INSERT INTO tasks (id, user_id, title, description, status)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(taskId, 'user-1', taskTitle, taskDescription, 'pending');
+      VALUES (${taskId}, 'user-1', ${taskTitle}, ${taskDescription}, 'pending')
+    `;
 
     // Start workflow — runs asynchronously, events will be buffered
     const workflowId = await workflowEngine.startWorkflow(taskId, 'user-1', taskDescription);
@@ -55,35 +55,39 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.get('/:id', (req, res) => {
-  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(req.params.id) as any;
+router.get('/:id', async (req, res) => {
+  const tasks = await db`SELECT * FROM tasks WHERE id = ${req.params.id}`;
+  const task = tasks[0];
   if (!task) return res.status(404).json({ error: 'Task not found' });
 
-  const workflow = task.workflow_id
-    ? db.prepare('SELECT * FROM workflows WHERE id = ?').get(task.workflow_id)
-    : db.prepare('SELECT * FROM workflows WHERE task_id = ?').get(task.id);
+  const workflows = task.workflow_id
+    ? await db`SELECT * FROM workflows WHERE id = ${task.workflow_id}`
+    : await db`SELECT * FROM workflows WHERE task_id = ${task.id}`;
+  const workflow = workflows[0];
 
   const steps = workflow
-    ? db.prepare('SELECT * FROM workflow_steps WHERE workflow_id = ? ORDER BY started_at').all((workflow as any).id)
+    ? await db`SELECT * FROM workflow_steps WHERE workflow_id = ${workflow.id} ORDER BY started_at`
     : [];
 
   const audit = workflow
-    ? db.prepare('SELECT * FROM audit_events WHERE workflow_id = ? ORDER BY timestamp ASC').all((workflow as any).id)
+    ? await db`SELECT * FROM audit_events WHERE workflow_id = ${workflow.id} ORDER BY timestamp ASC`
     : [];
 
   res.json({ ...task, workflow, steps, audit });
 });
 
-router.get('/:id/stream', (req, res) => {
-  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(req.params.id) as any;
+router.get('/:id/stream', async (req, res) => {
+  const tasks = await db`SELECT * FROM tasks WHERE id = ${req.params.id}`;
+  const task = tasks[0];
   if (!task) {
     return res.status(404).json({ error: 'Task not found' });
   }
 
   // Find the workflow for this task
-  const workflow = task.workflow_id
-    ? db.prepare('SELECT * FROM workflows WHERE id = ?').get(task.workflow_id) as any
-    : db.prepare('SELECT * FROM workflows WHERE task_id = ?').get(task.id) as any;
+  const workflows = task.workflow_id
+    ? await db`SELECT * FROM workflows WHERE id = ${task.workflow_id}`
+    : await db`SELECT * FROM workflows WHERE task_id = ${task.id}`;
+  const workflow = workflows[0];
 
   if (!workflow) {
     return res.status(404).json({ error: 'Workflow not found' });

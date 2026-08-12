@@ -117,8 +117,11 @@
 </head>
 <body class="bg-surface text-on-surface font-body-md antialiased min-h-screen">
 <!-- TopNavBar -->
-<header class="bg-surface dark:bg-surface-dim docked full-width top-0 sticky z-40 border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center w-full px-margin-desktop py-base ml-[280px] width-[calc(100%-280px)]">
+<header class="bg-surface dark:bg-surface-dim docked full-width top-0 sticky z-40 border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center px-margin-desktop py-base ml-[280px] w-[calc(100%-280px)] transition-all duration-300" id="header">
 <div class="flex items-center gap-sm">
+<button id="sidebar-toggle" onclick="toggleSidebar()" class="text-on-surface hover:text-primary transition-colors focus:outline-none flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
 <span class="font-headline-md text-headline-md font-semibold text-on-surface dark:text-inverse-on-surface">GovFlow AI</span>
 </div>
 <div class="flex items-center gap-md">
@@ -130,7 +133,7 @@
 </div>
 </header>
 <!-- SideNavBar -->
-<nav class="bg-inverse-surface dark:bg-surface-container-lowest text-primary-fixed dark:text-primary font-body-sm text-body-sm label:font-label-md text-label-md w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col p-sm gap-xs z-50">
+<nav class="bg-inverse-surface dark:bg-surface-container-lowest text-primary-fixed dark:text-primary font-body-sm text-body-sm label:font-label-md text-label-md w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col p-sm gap-xs z-50 transition-transform duration-300" id="sidebar">
 <div class="px-sm py-md mb-md border-b border-surface-variant/20">
 <h1 class="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">GovFlow AI</h1>
 <p class="font-label-sm text-label-sm text-inverse-on-surface/60 uppercase mt-1 tracking-wider">Institutional Workforce</p>
@@ -189,7 +192,7 @@
 </div>
 </nav>
 <!-- Main Content Canvas -->
-<main class="ml-[280px] p-margin-desktop">
+<main class="ml-[280px] p-margin-desktop transition-all duration-300" id="main-content">
 <!-- Dashboard Header -->
 <div class="mb-lg">
 <h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Good morning, Aarav.</h2>
@@ -315,4 +318,20 @@
 </div>
 </div>
 </main>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main-content');
+    const header = document.getElementById('header');
+    
+    sidebar.classList.toggle('-translate-x-full');
+    main.classList.toggle('ml-[280px]');
+    main.classList.toggle('ml-0');
+    header.classList.toggle('ml-[280px]');
+    header.classList.toggle('ml-0');
+    header.classList.toggle('w-[calc(100%-280px)]');
+    header.classList.toggle('w-full');
+}
+</script>
 </body></html>

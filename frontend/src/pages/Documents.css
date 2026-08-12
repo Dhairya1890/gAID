@@ -60,3 +60,70 @@
   margin-top: var(--spacing-md);
   width: 100%;
 }
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed var(--border-color, #334155);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: transparent;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--color-primary, #6366f1);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.drop-zone.has-file {
+  border-style: solid;
+  border-color: var(--color-success, #22c55e);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.drop-prompt p {
+  margin: 0.25rem 0;
+  color: var(--text-muted, #94a3b8);
+}
+
+.drop-prompt strong {
+  color: var(--color-text, #e2e8f0);
+}
+
+.file-selected {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.file-selected strong {
+  display: block;
+  word-break: break-all;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-content {
+  padding: 2rem;
+  animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}

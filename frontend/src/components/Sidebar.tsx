@@ -1,66 +1,93 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAppStore } from '../store/app-store';
-import './Sidebar.css';
 
 const Sidebar: React.FC = () => {
-  const { user } = useAppStore();
+  const { user, isSidebarOpen } = useAppStore();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) return;
+
+    const fetchPendingCount = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/approvals', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const count = data.filter((a: any) => a.status === 'pending').length;
+          setPendingCount(count);
+        }
+      } catch (err) {
+        // silently ignore error on sidebar
+      }
+    };
+
+    fetchPendingCount();
+    const interval = setInterval(fetchPendingCount, 15000);
+    return () => clearInterval(interval);
+  }, [user]);
+
+  const navItemClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-sm px-sm py-xs rounded-lg transition-colors ${
+      isActive
+        ? 'bg-primary text-on-primary font-bold opacity-100'
+        : 'text-surface/70 hover:bg-surface/10 hover:text-surface'
+    }`;
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-header">
-        <div className="logo-container">
-          <div className="logo-icon">G</div>
-          <span className="logo-text">GovFlow AI</span>
-        </div>
+    <nav
+      className={`bg-on-surface text-surface font-body-sm text-body-sm label:font-label-md text-label-md w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant flat no shadows flex flex-col p-sm gap-xs z-50 transition-transform duration-300 ${
+        !isSidebarOpen ? '-translate-x-full' : ''
+      }`}
+      id="sidebar"
+    >
+      <div className="px-sm py-md mb-md border-b border-surface-variant/20">
+        <h1 className="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">GovFlow AI</h1>
+        <p className="font-label-sm text-label-sm text-inverse-on-surface/60 uppercase mt-1 tracking-wider">
+          Institutional Workforce
+        </p>
       </div>
-
-      <nav className="sidebar-nav">
-        <NavLink to="/" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`} end>
-          <span className="nav-icon">📊</span>
-          <span className="nav-label">Dashboard</span>
+      <div className="flex-1 overflow-y-auto flex flex-col gap-1">
+        <NavLink to="/" className={navItemClass} end>
+          <span className="material-symbols-outlined text-[20px]">dashboard</span>
+          Overview
         </NavLink>
-        <NavLink to="/workspace" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">✨</span>
-          <span className="nav-label">Workspace</span>
+        <NavLink to="/workspace" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+          AI Workforce
         </NavLink>
-        <NavLink to="/tasks" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">📋</span>
-          <span className="nav-label">Tasks</span>
+        <NavLink to="/workflows" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">account_tree</span>
+          Workflows
         </NavLink>
-        <NavLink to="/approvals" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">✓</span>
-          <span className="nav-label">Approvals</span>
-          <span className="nav-badge">3</span>
+        <NavLink to="/tasks" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">assignment</span>
+          Tasks
         </NavLink>
-        <NavLink to="/documents" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">📄</span>
-          <span className="nav-label">Documents</span>
+        <NavLink to="/documents" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">description</span>
+          Documents
         </NavLink>
-        <NavLink to="/workflows" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">⚡</span>
-          <span className="nav-label">Workflows</span>
+        <NavLink to="/approvals" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">fact_check</span>
+          Approvals
+          {pendingCount > 0 && <span className="ml-auto bg-error text-on-error rounded-full px-2 py-0.5 text-xs">{pendingCount}</span>}
         </NavLink>
-        <NavLink to="/audit" className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon">🔍</span>
-          <span className="nav-label">Audit Logs</span>
+        <NavLink to="/audit" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">history</span>
+          Audit Logs
         </NavLink>
-      </nav>
-
-      <div className="sidebar-footer">
-        <NavLink to="/settings" className="nav-item settings-link">
-          <span className="nav-icon">⚙️</span>
-          <span className="nav-label">Settings</span>
-        </NavLink>
-        <div className="user-profile">
-          <div className="user-avatar">PS</div>
-          <div className="user-info">
-            <div className="user-name">{user?.name || 'Priyanka Shahani'}</div>
-            <div className="user-role">{user?.role || 'Senior Officer, Procurement'}</div>
-          </div>
-        </div>
       </div>
-    </aside>
+      <div className="mt-auto border-t border-surface-variant/20 pt-sm">
+        <NavLink to="/settings" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">account_circle</span>
+          {user?.name || 'Aarav Mehta'}
+        </NavLink>
+      </div>
+    </nav>
   );
 };
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import './ApprovalDialog.css';
+import React, { useState } from 'react';
+
 
 interface ApprovalDialogProps {
   approvalData: {
@@ -23,11 +23,11 @@ const ApprovalDialog: React.FC<ApprovalDialogProps> = ({ approvalData, onApprove
   
   return (
     <div className="modal-overlay">
-      <div className="approval-dialog card">
+      <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow">
         <div className="dialog-header">
           <div className="header-title">
-            <span className="lock-icon">🔒</span>
-            <h3>Human Approval Required</h3>
+            <span className="lock-icon"></span>
+            <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">Human Approval Required</h3>
           </div>
           {approvalData.riskLevel && (
             <span className={`badge badge-${approvalData.riskLevel === 'HIGH' ? 'danger' : approvalData.riskLevel === 'MEDIUM' ? 'warning' : 'info'}`}>
@@ -79,7 +79,7 @@ const ApprovalDialog: React.FC<ApprovalDialogProps> = ({ approvalData, onApprove
           <section className="comment-section">
             <label className="section-title">Comments (Optional)</label>
             <textarea
-              className="textarea"
+              className="w-full bg-surface-container-low border border-outline-variant rounded p-sm font-body-md text-on-surface focus:outline-none focus:border-primary min-h-[100px]"
               placeholder="Add instructions for modifications or reasoning for rejection..."
               value={comment}
               onChange={(e) => setComment(e.target.value)}
@@ -89,7 +89,7 @@ const ApprovalDialog: React.FC<ApprovalDialogProps> = ({ approvalData, onApprove
         </div>
 
         <div className="dialog-footer">
-          <button className="btn btn-ghost" onClick={() => onModify(comment)}>
+          <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1" onClick={() => onModify(comment)}>
             ✎ Request Modifications
           </button>
           <div className="action-buttons">

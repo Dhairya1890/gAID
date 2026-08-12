@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './TaskInput.css';
+
 
 interface TaskInputProps {
   onSubmit: (description: string) => void;
@@ -24,27 +24,27 @@ const TaskInput: React.FC<TaskInputProps> = ({ onSubmit, isLoading }) => {
   };
 
   return (
-    <div className="task-input-container card">
-      <form onSubmit={handleSubmit} className="task-form">
+    <div className="bg-surface-container-lowest border border-outline-variant rounded p-lg flex flex-col shadow-sm">
+      <form onSubmit={handleSubmit} className="flex flex-col">
         <textarea
-          className="task-textarea"
+          className="w-full bg-surface-container-low border border-outline-variant rounded p-md font-body-md text-on-surface focus:outline-none focus:border-primary resize-none min-h-[120px] placeholder:text-on-surface-variant/70 mb-sm"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Describe your task... e.g., 'Prepare a response to procurement request #2025-0847 and check applicable policies'"
           disabled={isLoading}
         />
-        <div className="task-input-footer">
-          <span className="char-count">{description.length} characters</span>
+        <div className="flex justify-between items-center pt-xs">
+          <span className="font-label-sm text-label-sm text-on-surface-variant/70">{description.length} characters</span>
           <button 
             type="submit" 
-            className="btn btn-primary submit-btn"
+            className="bg-primary text-on-primary font-label-md text-label-md px-xl py-sm rounded hover:bg-primary-container hover:text-on-primary-container transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 border-none shadow-sm"
             disabled={!description.trim() || isLoading}
           >
             {isLoading ? (
-              <span className="spinner"></span>
+              <span className="animate-spin material-symbols-outlined text-[18px]">progress_activity</span>
             ) : (
-              <>Start Agent <span className="arrow">→</span></>
+              <>Start Agent <span className="material-symbols-outlined text-[18px]">arrow_forward</span></>
             )}
           </button>
         </div>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Model Configurations - GovOS Operations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Public+Sans:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed": "#dee0ff",
+                      "on-primary-container": "#cacfff",
+                      "on-secondary": "#ffffff",
+                      "outline-variant": "#c5c5d4",
+                      "surface-dim": "#dbd9d9",
+                      "primary": "#24389c",
+                      "on-error-container": "#93000a",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-highest": "#e4e2e2",
+                      "on-error": "#ffffff",
+                      "on-tertiary-fixed": "#191c1d",
+                      "secondary-fixed-dim": "#c8c6c5",
+                      "on-secondary-fixed-variant": "#474746",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed": "#e1e3e4",
+                      "on-primary-fixed-variant": "#293ca0",
+                      "outline": "#757684",
+                      "primary-fixed-dim": "#bac3ff",
+                      "inverse-surface": "#303030",
+                      "surface-tint": "#4355b9",
+                      "secondary": "#5f5e5e",
+                      "surface-container-low": "#f5f3f3",
+                      "surface-container-high": "#eae8e7",
+                      "tertiary": "#414345",
+                      "tertiary-fixed-dim": "#c5c7c8",
+                      "inverse-primary": "#bac3ff",
+                      "on-tertiary-container": "#d1d3d4",
+                      "secondary-fixed": "#e5e2e1",
+                      "on-surface": "#1b1c1c",
+                      "on-tertiary-fixed-variant": "#454748",
+                      "primary-container": "#3f51b5",
+                      "on-surface-variant": "#454652",
+                      "on-secondary-container": "#636262",
+                      "error": "#ba1a1a",
+                      "on-background": "#1b1c1c",
+                      "on-primary-fixed": "#00105c",
+                      "error-container": "#ffdad6",
+                      "surface-variant": "#e4e2e2",
+                      "surface-container": "#efeded",
+                      "inverse-on-surface": "#f2f0f0",
+                      "surface": "#fbf9f8",
+                      "surface-bright": "#fbf9f8",
+                      "secondary-container": "#e2dfde",
+                      "background": "#fbf9f8",
+                      "tertiary-container": "#585b5c",
+                      "surface-container-lowest": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "md": "24px",
+                      "margin-mobile": "16px",
+                      "xs": "8px",
+                      "lg": "40px",
+                      "xl": "64px",
+                      "sm": "16px",
+                      "gutter": "24px",
+                      "base": "4px",
+                      "margin-desktop": "48px"
+              },
+              "fontFamily": {
+                      "label-sm": [
+                              "JetBrains Mono"
+                      ],
+                      "display-lg": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-md": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-lg-mobile": [
+                              "Hanken Grotesk"
+                      ],
+                      "body-lg": [
+                              "Public Sans"
+                      ],
+                      "body-md": [
+                              "Public Sans"
+                      ],
+                      "body-sm": [
+                              "Public Sans"
+                      ],
+                      "headline-lg": [
+                              "Hanken Grotesk"
+                      ],
+                      "label-md": [
+                              "JetBrains Mono"
+                      ]
+              },
+              "fontSize": {
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-md": [
+                              "13px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-surface font-body-md h-screen overflow-hidden flex selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- SideNavBar (Shared Component) -->
+<nav class="bg-tertiary text-on-tertiary fixed h-screen w-[280px] left-0 top-0 border-r border-outline-variant flex flex-col h-full py-lg z-20 transition-transform duration-300" id="sidebar">
+<div class="px-md mb-xl flex items-center gap-xs">
+<span class="material-symbols-outlined text-on-tertiary" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tight text-on-tertiary">GovOS Alpha</h1>
+<p class="font-label-sm text-label-sm text-on-tertiary/70 uppercase">Institutional Intelligence</p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto">
+<ul class="flex flex-col gap-base">
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">dashboard</span> <span class="font-label-md text-label-md">Overview</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">smart_toy</span> <span class="font-label-md text-label-md">AI Workforce</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">account_tree</span> <span class="font-label-md text-label-md">Workflows</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">assignment</span> <span class="font-label-md text-label-md">Tasks</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">description</span> <span class="font-label-md text-label-md">Documents</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">fact_check</span> <span class="font-label-md text-label-md">Approvals</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">history_edu</span> <span class="font-label-md text-label-md">Audit Logs</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">menu_book</span> <span class="font-label-md text-label-md">Knowledge Base</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">extension</span> <span class="font-label-md text-label-md">Integrations</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs text-on-tertiary/70 hover:text-on-tertiary hover:bg-surface-variant/10 transition-colors duration-150 active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">admin_panel_settings</span> <span class="font-label-md text-label-md">Permissions</span></a></li>
+<li><a class="flex items-center gap-md px-md py-xs bg-primary-container text-on-primary-container border-l-4 border-primary active:scale-[0.98] transition-transform" href="#"><span class="material-symbols-outlined">settings</span> <span class="font-label-md text-label-md">Settings</span></a></li>
+</ul>
+</div>
+<div class="px-md mt-auto pt-md border-t border-tertiary-fixed-dim/20">
+<div class="flex items-center gap-xs">
+<img class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A small circular avatar of a government administrator, professional lighting, minimal background, high quality, institutional aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnm6CUKQJ9V-v_9t7iWWSdv-cTavKn39vS5aPp8i5GPhRPLEgd-h203JMjHeKxM1Ts9wcMOUODAFFjLy8wiBAmZnbJoBjUzIX95cjerZe_7Un9mecFhMLK1-9jEGlTBZXFdb2UDmQ0aJlT8vZcISm93tfDWZFaY1GxlRttv_VQ0C1IqUQZ1k5mnVNMXSL2hR-rXB-7tk3nbHeZoIHDZ9ZwCWN4PH9UMuLNiXm7qoXXDsm-mU5hXPouhw"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-tertiary">SysAdmin 01</span>
+<span class="font-label-sm text-label-sm text-on-tertiary/60">Level 5 Clearance</span>
+</div>
+</div>
+</div>
+</nav>
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface text-primary fixed top-0 right-0 left-[280px] h-16 border-b border-outline-variant flex justify-between items-center px-margin-desktop z-10 transition-all duration-300" id="header">
+<div class="flex items-center gap-sm">
+<button id="sidebar-toggle" onclick="toggleSidebar()" class="text-on-surface hover:text-primary transition-colors focus:outline-none flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">GovOS Operations</span>
+</div>
+<div class="flex-1 flex justify-center max-w-md mx-auto">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="bg-surface-container-low border border-outline-variant rounded pl-10 pr-4 py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary" placeholder="Search operations..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="ml-[280px] mt-16 p-margin-desktop h-[calc(100vh-64px)] overflow-y-auto bg-surface transition-all duration-300" id="main-content">
+<div class="max-w-6xl mx-auto flex flex-col gap-lg pb-xl">
+<!-- Page Header -->
+<div class="flex justify-between items-end border-b border-outline-variant pb-sm">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-1">Model Configurations</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage AI model routing, reasoning tiers, and usage limits across institutional workflows.</p>
+</div>
+<button class="bg-primary text-on-primary px-4 py-2 rounded font-label-md text-label-md flex items-center gap-2 hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined text-[18px]">save</span>
+                    Save Changes
+                </button>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Section 1: Model Performance (Left Column, Span 8) -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-DEFAULT">
+<div class="bg-surface-container-low border-b border-outline-variant px-sm py-2">
+<h3 class="font-label-md text-label-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+                                Active Model Routing
+                            </h3>
+</div>
+<div class="p-sm flex flex-col gap-md">
+<!-- Model Selection -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase mb-1">Default Fallback Model</label>
+<div class="relative">
+<select class="appearance-none bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary">
+<option>GPT-4o (OpenAI - GovCloud)</option>
+<option>Claude 3.5 Sonnet (Anthropic - Dedicated)</option>
+<option>Llama 3 70B (Self-Hosted)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-xs">Used when specific workflow models fail or are unassigned.</p>
+</div>
+<!-- Reasoning Level -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase mb-2">Reasoning Tier</label>
+<div class="flex rounded border border-outline-variant overflow-hidden max-w-md">
+<button class="flex-1 bg-surface py-1.5 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors border-r border-outline-variant">Fast (Low)</button>
+<button class="flex-1 bg-primary-container py-1.5 font-label-md text-label-md text-on-primary-container border-r border-outline-variant">Balanced (Medium)</button>
+<button class="flex-1 bg-surface py-1.5 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Complex (High)</button>
+</div>
+</div>
+<!-- Toggles -->
+<div class="flex flex-col gap-sm mt-2 pt-md border-t border-outline-variant border-dashed">
+<div class="flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface">Institutional Safety Filters</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-xs">Enforce strict PII redaction and policy compliance overlays.</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface">Advanced Logic Agents</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-xs">Allow autonomous multi-step reasoning for unhandled edge cases.</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Provider Management -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-DEFAULT">
+<div class="bg-surface-container-low border-b border-outline-variant px-sm py-2 flex justify-between items-center">
+<h3 class="font-label-md text-label-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">dns</span>
+                                Provider Endpoints
+                            </h3>
+<button class="font-label-md text-label-md text-primary flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-[16px]">add</span> Add Provider
+                            </button>
+</div>
+<div class="p-0">
+<table class="text-left border-collapse">
+<thead>
+<tr class="bg-surface border-b border-outline-variant">
+<th class="px-sm py-2 font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Model / Endpoint</th>
+<th class="px-sm py-2 font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Provider</th>
+<th class="px-sm py-2 font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Status</th>
+<th class="px-sm py-2 font-label-sm text-label-sm text-on-surface-variant uppercase font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-outline-variant hover:bg-primary-fixed-dim/10 transition-colors">
+<td class="px-sm py-3">
+<div class="font-label-md text-label-md text-on-surface">GPT-4o</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">ep-us-east-1-gov</div>
+</td>
+<td class="px-sm py-3 font-body-sm text-body-sm text-on-surface">OpenAI</td>
+<td class="px-sm py-3">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-label-sm bg-primary-fixed text-on-primary-fixed">Active</span>
+</td>
+<td class="px-sm py-3 text-right">
+<button class="text-on-surface-variant hover:text-on-surface px-1"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+<tr class="border-b border-outline-variant hover:bg-primary-fixed-dim/10 transition-colors">
+<td class="px-sm py-3">
+<div class="font-label-md text-label-md text-on-surface">Claude 3.5 Sonnet</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">ep-us-west-2-ded</div>
+</td>
+<td class="px-sm py-3 font-body-sm text-body-sm text-on-surface">Anthropic</td>
+<td class="px-sm py-3">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-label-sm bg-surface-container-highest text-on-surface-variant">Disabled</span>
+</td>
+<td class="px-sm py-3 text-right">
+<button class="text-on-surface-variant hover:text-on-surface px-1"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Section 2: Usage & Spend (Right Column, Span 4) -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-DEFAULT">
+<div class="bg-surface-container-low border-b border-outline-variant px-sm py-2">
+<h3 class="font-label-md text-label-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">monitoring</span>
+                                Usage &amp; Quotas
+                            </h3>
+</div>
+<div class="p-sm flex flex-col gap-md">
+<div class="flex justify-between items-end border-b border-outline-variant pb-2">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase block">Monthly Spend</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">$4,250<span class="text-lg text-on-surface-variant font-normal">.00</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase block">Limit</span>
+<span class="font-label-md text-label-md text-on-surface">$10,000</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div>
+<div class="bg-surface-container-highest rounded-full h-1.5 mb-1">
+<div class="bg-primary h-1.5 rounded-full" style="width: 42.5%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>42.5% Utilized</span>
+<span>Resets in 12 Days</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<div class="bg-surface border border-outline-variant rounded p-2 flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Active Sessions</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">1,204</span>
+</div>
+<div class="bg-surface border border-outline-variant rounded p-2 flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Live Agents</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse inline-block"></span>
+                                        45
+                                    </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Card -->
+<div class="bg-tertiary text-on-tertiary rounded-DEFAULT p-sm flex flex-col gap-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">swap_horiz</span>
+<h4 class="font-label-md text-label-md">Change Primary Provider</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-tertiary/80 text-sm">Initiate a cutover to a different base model provider. This action requires administrative confirmation and may cause brief workflow latency.</p>
+<button class="mt-2 bg-on-tertiary text-tertiary font-label-md text-label-md py-1.5 px-3 rounded hover:bg-on-tertiary/90 transition-colors self-start">
+                            Initiate Switch
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main-content');
+    const header = document.getElementById('header');
+    
+    sidebar.classList.toggle('-translate-x-full');
+    main.classList.toggle('ml-[280px]');
+    main.classList.toggle('ml-0');
+    header.classList.toggle('ml-[280px]');
+    header.classList.toggle('ml-0');
+    header.classList.toggle('w-[calc(100%-280px)]');
+    header.classList.toggle('w-full');
+}
+</script>
+</body></html>

@@ -1,10 +1,13 @@
 import { create } from 'zustand';
+import { apiClient } from '../api/client';
 
 interface User {
   id: string;
   name: string;
+  email?: string;
   role: string;
   department: string;
+  permissions?: string[];
 }
 
 interface Step {
@@ -13,6 +16,7 @@ interface Step {
   status: 'waiting' | 'active' | 'completed' | 'error';
   activity: string;
   output?: any;
+  streamedOutput?: string;
   timeTakenMs?: number;
   toolsUsed?: string[];
 }
@@ -20,7 +24,9 @@ interface Step {
 interface AppState {
   user: User | null;
   isAuthenticated: boolean;
+  userLoading: boolean;
   setUser: (user: User | null) => void;
+  loadUser: () => Promise<void>;
 
   activeTaskId: string | null;
   setActiveTaskId: (id: string | null) => void;
@@ -37,17 +43,31 @@ interface AppState {
   pendingApproval: any | null;
   setPendingApproval: (approval: any) => void;
   clearApproval: () => void;
+
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  user: {
-    id: '1',
-    name: 'Priyanka Shahani',
-    role: 'Senior Officer, Procurement',
-    department: 'Procurement'
-  },
-  isAuthenticated: true,
+  user: null,
+  isAuthenticated: false,
+  userLoading: true,
+
   setUser: (user) => set({ user, isAuthenticated: !!user }),
+
+  loadUser: async () => {
+    set({ userLoading: true });
+    try {
+      const data = await apiClient.getCurrentUser();
+      if (data?.user) {
+        set({ user: data.user, isAuthenticated: true });
+      }
+    } catch (err) {
+      console.error('Failed to load user', err);
+    } finally {
+      set({ userLoading: false });
+    }
+  },
 
   activeTaskId: null,
   setActiveTaskId: (id) => set({ activeTaskId: id }),
@@ -68,4 +88,7 @@ export const useAppStore = create<AppState>((set) => ({
   pendingApproval: null,
   setPendingApproval: (approval) => set({ pendingApproval: approval }),
   clearApproval: () => set({ pendingApproval: null }),
+
+  isSidebarOpen: true,
+  toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
 }));

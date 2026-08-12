@@ -10,8 +10,10 @@ export const CreateDocumentTool: Tool = {
   riskLevel: 'MEDIUM',
   async execute(input: any, context: any) {
     const id = uuidv4();
-    db.prepare('INSERT INTO documents (id, title, content, type, department, created_by) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(id, input.title, input.content, input.type || 'Draft', 'General', context.userId || 'system');
+    await db`
+      INSERT INTO documents (id, title, content, type, department, created_by)
+      VALUES (${id}, ${input.title}, ${input.content}, ${input.type || 'Draft'}, 'General', ${context.userId || 'system'})
+    `;
     return { id, title: input.title, status: 'created' };
   }
 };

@@ -1,22 +1,112 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
 import db from '../db/database';
 
 const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'govflow-ai-secret-key-2025';
 
-router.post('/login', (req, res) => {
+export const authenticateToken = (req: any, res: Response, next: NextFunction) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Bearer <token>
+
+  if (!token) {
+    // For now allow unauthenticated requests but mark as anonymous
+    req.userId = 'user-1';
+    return next();
+  }
+
+  try {
+    const decoded: any = jwt.verify(token, JWT_SECRET);
+    req.userId = decoded.userId;
+    next();
+  } catch {
+    req.userId = 'user-1'; // fallback to default user
+    next();
+  }
+};
+
+// POST /api/auth/login
+router.post('/login', async (req: Request, res: Response) => {
   const { email } = req.body;
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-  
+
+  if (!email) {
+    return res.status(400).json({ error: 'Email is required' });
+  }
+
+  const users = await db`SELECT * FROM users WHERE email = ${email}`;
+  const user = users[0];
+
   if (!user) {
     return res.status(401).json({ error: 'User not found' });
   }
-  
-  res.json({ token: 'mock-jwt-token', user });
+
+  const token = jwt.sign(
+    { userId: user.id, email: user.email, role: user.role },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+
+  // Parse permissions back from JSON string
+  let permissions = [];
+  try { permissions = JSON.parse(user.permissions || '[]'); } catch {}
+
+  res.json({
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      department: user.department,
+      permissions
+    }
+  });
 });
 
-router.get('/me', (req, res) => {
-  const user = db.prepare('SELECT * FROM users LIMIT 1').get();
-  res.json({ user });
+// GET /api/auth/me — reads from JWT token
+router.get('/me', async (req: Request, res: Response) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    // Return first user as default (for sessions without token)
+    const users = await db`SELECT * FROM users LIMIT 1`;
+    if (!users[0]) return res.status(404).json({ error: 'No users found' });
+    const u = users[0];
+    let permissions = [];
+    try { permissions = JSON.parse(u.permissions || '[]'); } catch {}
+    return res.json({ user: { ...u, permissions } });
+  }
+
+  try {
+    const decoded: any = jwt.verify(token, JWT_SECRET);
+    const users = await db`SELECT * FROM users WHERE id = ${decoded.userId}`;
+    if (!users[0]) return res.status(404).json({ error: 'User not found' });
+    const u = users[0];
+    let permissions = [];
+    try { permissions = JSON.parse(u.permissions || '[]'); } catch {}
+    res.json({ user: { ...u, permissions } });
+  } catch {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+});
+
+// PUT /api/auth/profile — update user name
+router.put('/profile', async (req: Request, res: Response) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  const { name } = req.body;
+
+  let userId = 'user-1';
+  if (token) {
+    try {
+      const decoded: any = jwt.verify(token, JWT_SECRET);
+      userId = decoded.userId;
+    } catch {}
+  }
+
+  await db`UPDATE users SET name = ${name} WHERE id = ${userId}`;
+  res.json({ success: true, name });
 });
 
 export default router;

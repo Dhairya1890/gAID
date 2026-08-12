@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Workflow Execution - GovFlow AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#d1d3d4",
+                        "background": "#fbf9f8",
+                        "on-surface": "#1b1c1c",
+                        "surface-tint": "#4355b9",
+                        "surface-container-low": "#f5f3f3",
+                        "tertiary-container": "#585b5c",
+                        "on-primary-fixed-variant": "#293ca0",
+                        "on-error-container": "#93000a",
+                        "on-primary-container": "#cacfff",
+                        "surface-container-high": "#eae8e7",
+                        "inverse-surface": "#303030",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed-dim": "#bac3ff",
+                        "on-error": "#ffffff",
+                        "secondary": "#5f5e5e",
+                        "primary-fixed": "#dee0ff",
+                        "primary-container": "#3f51b5",
+                        "inverse-primary": "#bac3ff",
+                        "surface": "#fbf9f8",
+                        "on-tertiary-fixed": "#191c1d",
+                        "surface-bright": "#fbf9f8",
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#454652",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e4e2e2",
+                        "secondary-container": "#e2dfde",
+                        "outline-variant": "#c5c5d4",
+                        "on-secondary-container": "#636262",
+                        "on-primary-fixed": "#00105c",
+                        "primary": "#24389c",
+                        "outline": "#757684",
+                        "inverse-on-surface": "#f2f0f0",
+                        "tertiary-fixed-dim": "#c5c7c8",
+                        "surface-container": "#efeded",
+                        "tertiary": "#414345",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-background": "#1b1c1c",
+                        "surface-variant": "#e4e2e2",
+                        "surface-dim": "#dbd9d9",
+                        "tertiary-fixed": "#e1e3e4",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454748",
+                        "on-secondary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "gutter": "24px",
+                        "md": "24px",
+                        "margin-desktop": "48px",
+                        "xs": "8px",
+                        "margin-mobile": "16px",
+                        "lg": "40px",
+                        "sm": "16px",
+                        "xl": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-sm": ["Public Sans"],
+                        "body-md": ["Public Sans"],
+                        "body-lg": ["Public Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["13px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pulse-border {
+            animation: pulse-border 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(36, 56, 156, 1); box-shadow: 0 0 0 0 rgba(36, 56, 156, 0.4); }
+            50% { border-color: rgba(36, 56, 156, 0.5); box-shadow: 0 0 0 4px rgba(36, 56, 156, 0); }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased overflow-hidden flex h-screen w-full">
+<!-- SideNavBar -->
+<nav class="bg-inverse-surface dark:bg-surface-container-lowest w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col p-sm gap-xs z-50 transition-all transition-transform duration-300" id="sidebar" id="main-sidebar">
+<div class="flex items-center gap-sm mb-lg px-xs py-sm">
+<div class="w-8 h-8 rounded-DEFAULT bg-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-[20px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">GovFlow AI</div>
+<div class="font-label-sm text-label-sm text-inverse-on-surface/60">Institutional Workforce</div>
+</div>
+<button id="sidebar-toggle" class="ml-auto p-1 hover:bg-surface-variant/20 rounded transition-colors text-inverse-on-surface/60 hover:text-inverse-on-surface">
+  <span class="material-symbols-outlined text-[20px]">menu</span>
+</button></div>
+<div class="flex-1 flex flex-col gap-base overflow-y-auto">
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-label-md text-label-md">Overview</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">smart_toy</span>
+<span class="font-label-md text-label-md">AI Workforce</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-lg font-bold flex items-center gap-sm px-sm py-xs opacity-90 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">account_tree</span>
+<span class="font-label-md text-label-md">Workflows</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment</span>
+<span class="font-label-md text-label-md">Tasks</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span class="font-label-md text-label-md">Documents</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span class="font-label-md text-label-md">Approvals</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span class="font-label-md text-label-md">Audit Logs</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">database</span>
+<span class="font-label-md text-label-md">Knowledge Base</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">extension</span>
+<span class="font-label-md text-label-md">Integrations</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">security</span>
+<span class="font-label-md text-label-md">Permissions</span>
+</a>
+<a class="text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</div>
+<div class="mt-auto border-t border-outline-variant/20 pt-sm">
+<a class="text-inverse-on-surface/80 hover:bg-surface-variant/10 transition-colors flex items-center gap-sm px-sm py-xs rounded-DEFAULT" href="#">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+<span class="font-label-md text-label-md">Aarav Mehta</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 ml-[280px] flex flex-col h-screen transition-all" id="main-content-wrapper">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-surface-dim docked full-width top-0 sticky z-40 border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center px-margin-desktop py-base transition-all duration-300" id="header">
+<div class="flex items-center gap-md">
+<h1 class="font-headline-md text-headline-md font-semibold text-on-surface dark:text-inverse-on-surface">GovFlow AI</h1>
+<div class="h-6 w-[1px] bg-outline-variant mx-xs"></div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-xs">
+<span class="hover:text-primary transition-colors cursor-pointer">Workflows</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">WF-2023-A78</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative w-64 hidden lg:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="bg-surface-container-low border border-outline-variant rounded-DEFAULT pl-lg pr-sm py-xs font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Search execution context..." type="text">
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 overflow-y-auto p-margin-desktop grid grid-cols-12 gap-gutter items-start transition-all duration-300" id="main-content">
+<!-- Orchestration Graph Container -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-md">
+<div class="flex justify-between items-end mb-sm">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Execution Orchestration</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs">Policy Analysis &amp; Compliance Review Protocol</p>
+</div>
+<div class="flex gap-sm">
+<button class="border border-outline text-on-surface px-sm py-xs rounded-DEFAULT font-label-md text-label-md hover:bg-surface-container-low transition-colors">Pause</button>
+<button class="bg-primary text-on-primary px-sm py-xs rounded-DEFAULT font-label-md text-label-md hover:bg-primary/90 transition-colors">Terminate</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-lg relative overflow-x-auto min-h-[400px] flex items-center">
+<!-- Horizontal Graph -->
+<div class="flex items-center min-w-max mx-auto py-xl">
+<!-- Node 1: Request -->
+<div class="flex flex-col items-center relative z-10 w-24">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center mb-sm text-on-surface">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider text-center">Request</span>
+<span class="font-label-sm text-label-sm text-outline mt-1 text-center">00:00:01</span>
+</div>
+<div class="w-16 h-[2px] bg-outline-variant -mx-4 z-0"></div>
+<!-- Node 2: Coordinator -->
+<div class="flex flex-col items-center relative z-10 w-24">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center mb-sm text-on-surface">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider text-center">Coordinator</span>
+<span class="font-label-sm text-label-sm text-outline mt-1 text-center">00:00:15</span>
+</div>
+<div class="w-16 h-[2px] bg-outline-variant -mx-4 z-0"></div>
+<!-- Node 3: Research -->
+<div class="flex flex-col items-center relative z-10 w-24">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center mb-sm text-on-surface">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider text-center">Research</span>
+<span class="font-label-sm text-label-sm text-outline mt-1 text-center">00:02:45</span>
+</div>
+<div class="w-16 h-[2px] bg-primary/40 -mx-4 z-0"></div>
+<!-- Node 4: Policy (ACTIVE) -->
+<div class="flex flex-col items-center relative z-10 w-32">
+<div class="absolute -top-10 bg-primary/10 text-primary px-xs py-1 rounded font-label-sm text-label-sm border border-primary/20 whitespace-nowrap">PROCESSING</div>
+<div class="w-12 h-12 rounded-full bg-primary-container border-2 border-primary pulse-border flex items-center justify-center mb-sm text-on-primary-container">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+<span class="font-label-md text-label-md text-primary uppercase tracking-wider font-bold text-center">Policy</span>
+<span class="font-label-sm text-label-sm text-primary mt-1 text-center">Active (45s)</span>
+</div>
+<div class="w-16 h-[2px] border-t-2 border-dashed border-outline-variant -mx-4 z-0"></div>
+<!-- Node 5: Document -->
+<div class="flex flex-col items-center relative z-10 w-24 opacity-50">
+<div class="w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center mb-sm text-outline">
+<span class="material-symbols-outlined text-[20px]">description</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider text-center">Document</span>
+</div>
+<div class="w-16 h-[2px] border-t-2 border-dashed border-outline-variant -mx-4 z-0"></div>
+<!-- Node 6: Review -->
+<div class="flex flex-col items-center relative z-10 w-24 opacity-50">
+<div class="w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center mb-sm text-outline">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider text-center">Review</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Panel: Agent Reasoning -->
+<div class="col-span-12 lg:col-span-4 flex flex-col h-full bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="bg-surface-container-low border-b border-outline-variant p-sm flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">memory</span>
+<h3 class="font-label-md text-label-md uppercase tracking-wider font-bold text-on-surface">Agent Reasoning Log</h3>
+</div>
+<div class="flex-1 p-sm overflow-y-auto flex flex-col gap-sm bg-[#fafafa]">
+<div class="text-xs text-outline font-label-sm text-center my-2">Execution Context Initiated - 10:42 AM</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-sm relative">
+<div class="flex items-center gap-2 mb-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Research Agent</span>
+<span class="font-label-sm text-label-sm text-outline ml-auto">10:43 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Extracted relevant precedents from corpus. Identified 3 similar cases within the last fiscal year.</p>
+<div class="mt-2 bg-surface-container-low p-2 rounded border border-outline-variant/50 font-label-sm text-label-sm text-on-surface-variant truncate">
+                            Source: /archive/precedents/fiscal_2023.pdf
+                        </div>
+</div>
+<div class="bg-primary/5 border border-primary/20 rounded p-sm relative">
+<div class="flex items-center gap-2 mb-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Policy Agent</span>
+<span class="font-label-sm text-label-sm text-primary ml-auto">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Evaluating extracted cases against current regulatory framework (Title IV, Sec 12).</p>
+<ul class="mt-2 font-label-sm text-label-sm text-on-surface-variant space-y-1">
+<li class="flex items-start gap-2"><span class="text-primary mt-0.5">›</span> Assessing compliance risk factors...</li>
+<li class="flex items-start gap-2"><span class="text-primary mt-0.5">›</span> Cross-referencing internal memos...</li>
+</ul>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+
+
+
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main-content');
+    const header = document.getElementById('header');
+    
+    sidebar.classList.toggle('-translate-x-full');
+    main.classList.toggle('ml-[280px]');
+    main.classList.toggle('ml-0');
+    header.classList.toggle('ml-[280px]');
+    header.classList.toggle('ml-0');
+    header.classList.toggle('w-[calc(100%-280px)]');
+    header.classList.toggle('w-full');
+}
+</script>
+</body></html>
