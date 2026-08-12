@@ -1,6 +1,8 @@
 import { LLMProvider } from './types';
 import { MockProvider } from './mock';
 import { GoogleProvider } from './google';
+import { OpenAIProvider } from './openai';
+import { LocalProvider } from './local';
 
 let providerInstance: LLMProvider | null = null;
 
@@ -17,6 +19,17 @@ export const getProvider = (): LLMProvider => {
       } else {
         providerInstance = new GoogleProvider();
       }
+      break;
+    case 'openai':
+      if (!process.env.OPENAI_API_KEY) {
+        console.warn('OPENAI_API_KEY not set, falling back to mock provider');
+        providerInstance = new MockProvider();
+      } else {
+        providerInstance = new OpenAIProvider();
+      }
+      break;
+    case 'local':
+      providerInstance = new LocalProvider();
       break;
     default:
       providerInstance = new MockProvider();
