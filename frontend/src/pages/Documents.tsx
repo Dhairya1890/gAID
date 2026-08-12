@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { apiClient } from '../api/client';
 
 
@@ -172,7 +173,7 @@ const Documents: React.FC = () => {
 
       {/* ── Upload Modal ── */}
       {showUploadModal && (
-        <div className="modal-overlay" onClick={closeUploadModal}>
+        <div className="fixed inset-0 bg-surface-dim/80 backdrop-blur-sm z-50 flex items-center justify-center p-lg overflow-y-auto" onClick={closeUploadModal}>
           <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow" style={{ maxWidth: '620px', width: '100%' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header" style={{ marginBottom: '1.5rem' }}>
               <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">Upload Document to Knowledge Base</h3>
@@ -184,7 +185,7 @@ const Documents: React.FC = () => {
             <form onSubmit={handleUploadSubmit} className="settings-form">
               {/* Drop zone */}
               <div
-                className={`drop-zone ${dragOver ? 'drag-over' : ''} ${selectedFile ? 'has-file' : ''}`}
+                className={`w-full border-2 border-dashed rounded-xl p-xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors min-h-[200px] ${dragOver ? 'border-primary bg-primary/5' : 'border-outline-variant hover:border-primary hover:bg-surface-variant/20'} ${selectedFile ? 'bg-primary/5 border-primary/50' : 'bg-surface-container-low'}`}
                 onDragOver={e => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={handleDrop}
@@ -198,20 +199,22 @@ const Documents: React.FC = () => {
                   onChange={e => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
                 />
                 {selectedFile ? (
-                  <div className="file-selected">
-                    <span style={{ fontSize: '2rem' }}>{getTypeIcon(uploadMeta.type)}</span>
-                    <div>
-                      <strong>{selectedFile.name}</strong>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                  <div className="flex flex-col items-center justify-center gap-3">
+                    <span className="material-symbols-outlined text-[48px] text-primary">{getTypeIcon(uploadMeta.type)}</span>
+                    <div className="text-center">
+                      <strong className="font-headline-sm text-headline-sm text-on-surface block mb-1">{selectedFile.name}</strong>
+                      <p className="font-label-sm text-label-sm text-on-surface-variant">
                         {(selectedFile.size / 1024).toFixed(1)} KB — click to change
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="drop-prompt">
-                    <span style={{ fontSize: '2.5rem' }}></span>
-                    <p className="font-body-md text-body-md text-on-surface mb-sm"><strong>Click to browse</strong> or drag &amp; drop a file</p>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>{FILE_TYPES.join('  •  ')}</p>
+                  <div className="flex flex-col items-center justify-center gap-3 opacity-80 group-hover:opacity-100">
+                    <span className="material-symbols-outlined text-[48px] text-outline">cloud_upload</span>
+                    <div>
+                      <p className="font-body-lg text-body-lg text-on-surface mb-1"><span className="font-semibold text-primary">Click to browse</span> or drag & drop a file</p>
+                      <p className="font-label-sm text-label-sm text-on-surface-variant">{FILE_TYPES.join(' • ')}</p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -268,7 +271,7 @@ const Documents: React.FC = () => {
 
       {/* ── View Document Modal ── */}
       {viewDoc && (
-        <div className="modal-overlay" onClick={() => setViewDoc(null)}>
+        <div className="fixed inset-0 bg-surface-dim/80 backdrop-blur-sm z-50 flex items-center justify-center p-lg overflow-y-auto" onClick={() => setViewDoc(null)}>
           <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow" style={{ maxWidth: '800px', width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header" style={{ marginBottom: '1rem', flexShrink: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -284,8 +287,10 @@ const Documents: React.FC = () => {
                 <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1" onClick={() => setViewDoc(null)} style={{ flexShrink: 0 }}>✕ Close</button>
               </div>
             </div>
-            <div style={{ overflowY: 'auto', flex: 1, fontFamily: 'monospace', fontSize: '0.875rem', lineHeight: '1.7', whiteSpace: 'pre-wrap', background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '8px' }}>
-              {viewDoc.content || 'No content available.'}
+            <div className="flex-1 bg-surface-dim overflow-y-auto p-md rounded-b-lg">
+              <div className="bg-surface-container-lowest w-full shadow-sm border border-outline-variant p-md markdown-body h-full">
+                {viewDoc.content ? <ReactMarkdown>{viewDoc.content}</ReactMarkdown> : 'No content available.'}
+              </div>
             </div>
           </div>
         </div>

@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import TaskInput from '../components/TaskInput';
-import AgentCard from '../components/AgentCard';
 import ApprovalDialog from '../components/ApprovalDialog';
 import { apiClient } from '../api/client';
 import { useAppStore } from '../store/app-store';
 
 
-interface AuditEvent {
-  id: string;
-  timestamp: string;
-  type: string;
-  description: string;
-}
 
 const Workspace: React.FC = () => {
   const { 
@@ -21,7 +14,6 @@ const Workspace: React.FC = () => {
   } = useAppStore();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [auditLogs, setAuditLogs] = useState<AuditEvent[]>([]);
   const [workflowStatus, setWorkflowStatus] = useState<'idle' | 'running' | 'completed' | 'error'>('idle');
 
   useEffect(() => {
@@ -32,7 +24,6 @@ const Workspace: React.FC = () => {
   const handleTaskSubmit = async (description: string) => {
     setIsLoading(true);
     clearWorkflow();
-    setAuditLogs([]);
     setWorkflowStatus('idle');
 
     try {
@@ -54,14 +45,6 @@ const Workspace: React.FC = () => {
   };
 
   const handleStreamEvent = (event: any) => {
-    // Add to audit logs
-    const newAudit = {
-      id: Date.now().toString() + Math.random(),
-      timestamp: new Date().toISOString(),
-      type: event.type,
-      description: getEventDescription(event)
-    };
-    setAuditLogs(prev => [...prev, newAudit]);
 
     switch (event.type) {
       case 'workflow_start':
@@ -139,16 +122,7 @@ const Workspace: React.FC = () => {
     });
   };
 
-  const getEventDescription = (event: any) => {
-    switch (event.type) {
-      case 'workflow_start': return 'Workflow execution started';
-      case 'agent_start': return `${event.agentName} agent started working`;
-      case 'agent_complete': return `${event.agentName} agent finished task`;
-      case 'approval_required': return 'Human approval requested';
-      case 'workflow_complete': return 'Workflow execution completed';
-      default: return `Unknown event: ${event.type}`;
-    }
-  };
+
 
   const handleApprove = async (comment: string) => {
     if (!pendingApproval) return;
@@ -182,75 +156,163 @@ const Workspace: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-xl max-w-7xl mx-auto pt-md">
-      <div className="lg:col-span-2 flex flex-col gap-lg">
-        <section>
-          <TaskInput onSubmit={handleTaskSubmit} isLoading={isLoading || workflowStatus === 'running'} />
-        </section>
+    <div className="grid grid-cols-12 gap-xl max-w-7xl mx-auto pt-md">
+      <div className="col-span-12">
+        <TaskInput onSubmit={handleTaskSubmit} isLoading={isLoading || workflowStatus === 'running'} />
+      </div>
 
-        {activeTaskId && (
-          <section className="flex flex-col gap-md">
-            <div className="flex justify-between items-center border-b border-outline-variant pb-xs">
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">Workflow Execution</h3>
-              {workflowStatus === 'running' && <span className="font-label-sm text-label-sm px-2 py-1 bg-surface-variant text-on-surface-variant rounded uppercase font-bold tracking-wider animate-pulse flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary inline-block"></span> Running</span>}
-              {workflowStatus === 'completed' && <span className="font-label-sm text-label-sm px-2 py-1 bg-primary text-on-primary rounded uppercase font-bold tracking-wider flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">check_circle</span> Completed</span>}
-              {workflowStatus === 'error' && <span className="font-label-sm text-label-sm px-2 py-1 bg-error text-on-error rounded uppercase font-bold tracking-wider flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">error</span> Failed</span>}
+      {activeTaskId && (
+        <>
+          {/* Orchestration Graph Container */}
+          <div className="col-span-12 lg:col-span-8 flex flex-col gap-md">
+            <div className="flex justify-between items-end mb-sm border-b border-outline-variant pb-sm">
+              <div>
+                <h2 className="font-headline-lg text-headline-lg text-on-surface">Execution Orchestration</h2>
+                <p className="font-body-sm text-body-sm text-on-surface-variant mt-xs">Policy Analysis & Compliance Review Protocol</p>
+              </div>
+              <div className="flex gap-sm">
+                <button className="border border-outline text-on-surface px-sm py-xs rounded-DEFAULT font-label-md text-label-md hover:bg-surface-container-low transition-colors disabled:opacity-50" disabled={workflowStatus !== 'running'}>Pause</button>
+                <button className="bg-primary text-on-primary px-sm py-xs rounded-DEFAULT font-label-md text-label-md hover:bg-primary/90 transition-colors disabled:opacity-50" disabled={workflowStatus !== 'running'}>Terminate</button>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-lg relative overflow-x-auto min-h-[400px] flex items-center">
+              <div className="flex items-center min-w-max mx-auto py-xl">
+                {/* Always show a Request node */}
+                <div className="flex flex-col items-center relative z-10 w-24">
+                  <div className="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center mb-sm text-on-surface">
+                    <span className="material-symbols-outlined text-[20px]">check</span>
+                  </div>
+                  <span className="font-label-sm text-label-sm text-on-surface uppercase tracking-wider text-center">Request</span>
+                  <span className="font-label-sm text-label-sm text-outline mt-1 text-center">00:00:01</span>
+                </div>
+                
+                {activeWorkflow.steps.length > 0 && <div className="w-16 h-[2px] bg-outline-variant -mx-4 z-0"></div>}
+
+                {activeWorkflow.steps.map((step, idx) => {
+                  const isCompleted = step.status === 'completed';
+                  const isActive = step.status === 'active';
+                  const isError = step.status === 'error';
+                  const isWaiting = step.status === 'waiting';
+
+                  return (
+                    <React.Fragment key={step.id || idx}>
+                      <div className={`flex flex-col items-center relative z-10 ${isActive ? 'w-32' : 'w-24'}`}>
+                        {isActive && (
+                          <div className="absolute -top-10 bg-primary/10 text-primary px-xs py-1 rounded font-label-sm text-label-sm border border-primary/20 whitespace-nowrap">PROCESSING</div>
+                        )}
+                        
+                        {isCompleted && (
+                          <div className="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center mb-sm text-on-surface">
+                            <span className="material-symbols-outlined text-[20px]">check</span>
+                          </div>
+                        )}
+                        
+                        {isActive && (
+                          <div className="w-12 h-12 rounded-full bg-primary-container border-2 border-primary animate-pulse flex items-center justify-center mb-sm text-on-primary-container">
+                            <span className="material-symbols-outlined text-[24px]">gavel</span>
+                          </div>
+                        )}
+
+                        {isError && (
+                          <div className="w-10 h-10 rounded-full bg-error-container border border-error flex items-center justify-center mb-sm text-on-error-container">
+                            <span className="material-symbols-outlined text-[20px]">error</span>
+                          </div>
+                        )}
+
+                        {isWaiting && (
+                          <div className="w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center mb-sm text-outline">
+                            <span className="material-symbols-outlined text-[20px]">hourglass_empty</span>
+                          </div>
+                        )}
+
+                        <span className={`font-label-sm text-label-sm ${isActive ? 'text-primary font-bold' : isError ? 'text-error font-bold' : 'text-on-surface'} uppercase tracking-wider text-center`}>
+                          {step.agentName}
+                        </span>
+                        
+                        {isActive && <span className="font-label-sm text-label-sm text-primary mt-1 text-center">Active</span>}
+                        {isCompleted && <span className="font-label-sm text-label-sm text-outline mt-1 text-center">{(step.timeTakenMs ? step.timeTakenMs / 1000 : 0.0).toFixed(1)}s</span>}
+                        {isError && <span className="font-label-sm text-label-sm text-error mt-1 text-center">Failed</span>}
+                      </div>
+
+                      {idx < activeWorkflow.steps.length - 1 && (
+                         <div className={`w-16 h-[2px] -mx-4 z-0 ${step.status === 'completed' && activeWorkflow.steps[idx + 1].status === 'completed' ? 'bg-outline-variant' : step.status === 'completed' && activeWorkflow.steps[idx + 1].status === 'active' ? 'bg-primary/40' : 'border-t-2 border-dashed border-outline-variant'}`}></div>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Side Panel: Agent Reasoning */}
+          <div className="col-span-12 lg:col-span-4 flex flex-col h-[calc(100vh-140px)] sticky top-24 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+            <div className="bg-surface-container-low border-b border-outline-variant p-sm flex items-center gap-sm">
+              <span className="material-symbols-outlined text-primary text-[20px]">memory</span>
+              <h3 className="font-label-md text-label-md uppercase tracking-wider font-bold text-on-surface">Agent Reasoning Log</h3>
             </div>
             
-            <div className="flex flex-col gap-md">
-              {activeWorkflow.steps.map((step, idx) => (
-                <AgentCard 
-                  key={step.id || idx}
-                  agentName={step.agentName}
-                  status={step.status}
-                  activity={step.activity}
-                  timeTakenMs={step.timeTakenMs}
-                  toolsUsed={step.toolsUsed}
-                  output={step.output}
-                />
-              ))}
+            <div className="flex-1 p-sm overflow-y-auto flex flex-col gap-sm bg-surface-container-lowest">
+              <div className="text-xs text-outline font-label-sm text-center my-2">Execution Context Initiated</div>
               
-              {workflowStatus === 'running' && !pendingApproval && activeWorkflow.steps.length > 0 && activeWorkflow.steps[activeWorkflow.steps.length - 1].status === 'completed' && (
-                <div className="flex items-center gap-sm p-md text-on-surface-variant font-body-sm bg-surface-container-low rounded border border-outline-variant/50 border-dashed">
-                  <span className="animate-spin material-symbols-outlined text-[18px]">progress_activity</span>
-                  <span>Waiting for next agent...</span>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-      </div>
+              {activeWorkflow.steps.map((step, idx) => {
+                const isActive = step.status === 'active';
+                const isError = step.status === 'error';
 
-      <div className="lg:col-span-1">
-        <div className="bg-surface-container-lowest border border-outline-variant rounded p-lg flex flex-col h-[calc(100vh-120px)] sticky top-24 shadow-sm">
-          <h3 className="font-headline-sm text-headline-sm text-on-surface mb-md border-b border-outline-variant pb-xs flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px] text-primary">history</span> Live Audit Trail
-          </h3>
-          {auditLogs.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center opacity-70">
-              <span className="material-symbols-outlined text-[48px] text-outline mb-sm">receipt_long</span>
-              <p className="font-body-md text-body-md text-on-surface-variant">No activity yet. Submit a task to begin.</p>
-            </div>
-          ) : (
-            <div className="flex-1 overflow-y-auto pr-sm flex flex-col gap-md relative">
-              <div className="absolute left-3 top-2 bottom-2 w-px bg-outline-variant"></div>
-              {auditLogs.map((log) => (
-                <div key={log.id} className="relative pl-8">
-                  <div className={`absolute left-0 w-6 h-6 rounded-full border-2 border-surface-container-lowest flex items-center justify-center z-10 ${log.type === 'error' ? 'bg-error' : 'bg-primary'}`}>
-                    <span className="material-symbols-outlined text-[12px] text-on-primary">
-                      {log.type === 'workflow_start' || log.type === 'workflow_complete' ? 'flag' : log.type === 'error' ? 'close' : 'check'}
-                    </span>
+                if (isActive) {
+                  return (
+                    <div key={step.id || idx} className="bg-primary/5 border border-primary/20 rounded p-sm relative shadow-sm transition-all">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                        <span className="font-label-sm text-label-sm text-primary font-bold">{step.agentName.charAt(0).toUpperCase() + step.agentName.slice(1)} Agent</span>
+                        <span className="font-label-sm text-label-sm text-primary ml-auto">Active</span>
+                      </div>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant mb-xs">{step.activity}</p>
+                      
+                      {step.streamedOutput && (
+                         <div className="mt-2 font-label-sm text-label-sm text-on-surface-variant whitespace-pre-wrap truncate line-clamp-3 opacity-80">
+                           {step.streamedOutput}
+                         </div>
+                      )}
+                    </div>
+                  );
+                }
+                
+                if (isError) {
+                  return (
+                    <div key={step.id || idx} className="bg-error-container border border-error/50 rounded p-sm relative shadow-sm">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-2 h-2 rounded-full bg-error"></span>
+                        <span className="font-label-sm text-label-sm text-error font-bold">{step.agentName.charAt(0).toUpperCase() + step.agentName.slice(1)} Agent</span>
+                        <span className="font-label-sm text-label-sm text-error ml-auto">Failed</span>
+                      </div>
+                      <p className="font-body-sm text-body-sm text-on-error-container">{step.activity}</p>
+                    </div>
+                  );
+                }
+
+                // Completed step
+                return (
+                  <div key={step.id || idx} className="bg-surface-container-lowest border border-outline-variant rounded p-sm relative shadow-sm hover:border-outline-variant/80 transition-colors">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="w-2 h-2 rounded-full bg-secondary"></span>
+                      <span className="font-label-sm text-label-sm text-on-surface font-bold">{step.agentName.charAt(0).toUpperCase() + step.agentName.slice(1)} Agent</span>
+                      <span className="font-label-sm text-label-sm text-outline ml-auto">{(step.timeTakenMs ? step.timeTakenMs / 1000 : 0).toFixed(1)}s</span>
+                    </div>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">{step.activity}</p>
+                    {step.toolsUsed && step.toolsUsed.length > 0 && (
+                      <div className="mt-2 bg-surface-container-low p-2 rounded border border-outline-variant/50 font-label-sm text-label-sm text-on-surface-variant truncate flex gap-2">
+                        <span className="material-symbols-outlined text-[14px]">build</span>
+                        {step.toolsUsed.join(', ')}
+                      </div>
+                    )}
                   </div>
-                  <div className="bg-surface-container-low p-sm rounded border border-outline-variant/50 flex flex-col gap-xs">
-                    <span className="font-label-sm text-label-sm text-on-surface-variant/80">{new Date(log.timestamp).toLocaleTimeString()}</span>
-                    <p className="font-body-sm text-body-sm text-on-surface">{log.description}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
 
       {pendingApproval && (
         <ApprovalDialog 
