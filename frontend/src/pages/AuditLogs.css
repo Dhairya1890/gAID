@@ -1,0 +1,31 @@
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.filters {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.filter-input {
+  width: auto;
+}
+
+.table-container {
+  padding: 0;
+}
+
+.loading-state {
+  padding: var(--spacing-xl);
+  text-align: center;
+  color: var(--color-text-secondary);
+}

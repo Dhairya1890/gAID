@@ -1,0 +1,139 @@
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn var(--transition-fast);
+}
+
+.approval-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  animation: slideInUp var(--transition-normal);
+}
+
+.dialog-header {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-surface);
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.header-title h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.lock-icon {
+  font-size: 1.5rem;
+}
+
+.dialog-content {
+  padding: var(--spacing-xl);
+  overflow-y: auto;
+  flex: 1;
+  background-color: var(--color-background);
+}
+
+.info-section {
+  margin-bottom: var(--spacing-xl);
+}
+
+.section-title {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.action-desc {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.reason-desc {
+  color: var(--color-text-primary);
+}
+
+.doc-preview {
+  background-color: #FDFDF6;
+  border: 1px solid #E5E7EB;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.doc-preview pre {
+  font-family: var(--font-doc);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 0;
+  color: #374151;
+}
+
+.sources-list {
+  list-style-type: disc;
+  padding-left: var(--spacing-lg);
+  color: var(--color-text-primary);
+}
+
+.sources-list li {
+  margin-bottom: 4px;
+}
+
+.review-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
+.review-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.comment-section {
+  margin-top: var(--spacing-xl);
+}
+
+.dialog-footer {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-md);
+}

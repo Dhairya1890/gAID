@@ -1,0 +1,62 @@
+.documents-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.documents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.document-card {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.document-card:hover {
+  transform: translateY(-2px);
+}
+
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.doc-date {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.doc-title {
+  margin: 0 0 4px 0;
+  font-size: 1.125rem;
+}
+
+.doc-dept {
+  font-size: 0.875rem;
+  color: var(--color-secondary);
+  margin-bottom: var(--spacing-md);
+}
+
+.doc-snippet {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  flex: 1;
+  font-family: var(--font-doc);
+}
+
+.doc-action {
+  margin-top: var(--spacing-md);
+  width: 100%;
+}

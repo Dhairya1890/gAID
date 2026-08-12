@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GovFlow AI - Institutional Workforce</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "outline": "#757684",
+                      "background": "#fbf9f8",
+                      "on-background": "#1b1c1c",
+                      "inverse-on-surface": "#f2f0f0",
+                      "on-tertiary-fixed-variant": "#454748",
+                      "on-surface": "#1b1c1c",
+                      "error": "#ba1a1a",
+                      "primary-fixed": "#dee0ff",
+                      "on-secondary-fixed-variant": "#474746",
+                      "inverse-surface": "#303030",
+                      "on-error": "#ffffff",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-low": "#f5f3f3",
+                      "surface-container": "#efeded",
+                      "surface-container-highest": "#e4e2e2",
+                      "secondary-fixed": "#e5e2e1",
+                      "outline-variant": "#c5c5d4",
+                      "secondary": "#5f5e5e",
+                      "on-secondary-container": "#636262",
+                      "surface": "#fbf9f8",
+                      "on-tertiary-fixed": "#191c1d",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-high": "#eae8e7",
+                      "on-primary-fixed": "#00105c",
+                      "tertiary-container": "#585b5c",
+                      "secondary-container": "#e2dfde",
+                      "primary": "#24389c",
+                      "tertiary-fixed": "#e1e3e4",
+                      "tertiary": "#414345",
+                      "on-surface-variant": "#454652",
+                      "surface-variant": "#e4e2e2",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed-variant": "#293ca0",
+                      "on-tertiary-container": "#d1d3d4",
+                      "on-primary": "#ffffff",
+                      "surface-dim": "#dbd9d9",
+                      "on-error-container": "#93000a",
+                      "secondary-fixed-dim": "#c8c6c5",
+                      "tertiary-fixed-dim": "#c5c7c8",
+                      "surface-bright": "#fbf9f8",
+                      "surface-tint": "#4355b9",
+                      "on-primary-container": "#cacfff",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "inverse-primary": "#bac3ff",
+                      "primary-container": "#3f51b5",
+                      "primary-fixed-dim": "#bac3ff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "md": "24px",
+                      "margin-desktop": "48px",
+                      "xs": "8px",
+                      "base": "4px",
+                      "lg": "40px",
+                      "sm": "16px",
+                      "margin-mobile": "16px",
+                      "gutter": "24px",
+                      "xl": "64px"
+              },
+              "fontFamily": {
+                      "label-sm": ["JetBrains Mono"],
+                      "label-md": ["JetBrains Mono"],
+                      "headline-lg-mobile": ["Hanken Grotesk"],
+                      "body-lg": ["Public Sans"],
+                      "headline-md": ["Hanken Grotesk"],
+                      "body-md": ["Public Sans"],
+                      "headline-lg": ["Hanken Grotesk"],
+                      "display-lg": ["Hanken Grotesk"],
+                      "body-sm": ["Public Sans"]
+              },
+              "fontSize": {
+                      "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        @keyframes pulse-indigo {
+            0% { box-shadow: 0 0 0 0 rgba(36, 56, 156, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(36, 56, 156, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(36, 56, 156, 0); }
+        }
+        .pulse-indicator { animation: pulse-indigo 2s infinite; }
+        .grid-bg { background-image: linear-gradient(to right, #e4e2e2 1px, transparent 1px), linear-gradient(to bottom, #e4e2e2 1px, transparent 1px); background-size: 24px 24px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-surface-dim docked full-width top-0 sticky z-40 border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center w-full px-margin-desktop py-base ml-[280px] width-[calc(100%-280px)]">
+<div class="flex items-center gap-sm">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface dark:text-inverse-on-surface">GovFlow AI</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="hover:text-primary transition-colors text-on-surface-variant"><span class="material-symbols-outlined" data-icon="notifications">notifications</span></button>
+<button class="hover:text-primary transition-colors text-on-surface-variant"><span class="material-symbols-outlined" data-icon="help_outline">help_outline</span></button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+<img alt="Aarav Mehta" class="w-full h-full object-cover" data-alt="A professional headshot of a government administrator, clean lighting, formal attire, institutional backdrop, high resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV2sClbmF4jE8S2wcTFirFiT8wg9aGd3wcQ4gcopW1tCWQBTc8w1YAWE7Oy8IsHdDbTthgAcsN3skB44JsV5D532yuAN59YKT9hG3nj0OpFbMmNgRu1teKfkJ1P0zQZS_SGC9rgrXkv5dca0utUQP7wex0dT0xVatjPD1WViiPYoDk66ByBzC1uYaQa2TF18QPVKLG4nnip2_f94XNIWtD7YQrx80j4D3WbGidKTdI1-UIH3bKBLWogQ"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="bg-inverse-surface dark:bg-surface-container-lowest text-primary-fixed dark:text-primary font-body-sm text-body-sm label:font-label-md text-label-md w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col p-sm gap-xs z-50">
+<div class="px-sm py-md mb-md border-b border-surface-variant/20">
+<h1 class="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">GovFlow AI</h1>
+<p class="font-label-sm text-label-sm text-inverse-on-surface/60 uppercase mt-1 tracking-wider">Institutional Workforce</p>
+</div>
+<div class="flex-1 overflow-y-auto flex flex-col gap-1">
+<a class="flex items-center gap-sm px-sm py-xs bg-primary-container text-on-primary-container rounded-lg font-bold opacity-90 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+                Overview
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
+                AI Workforce
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_tree">account_tree</span>
+                Workflows
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment">assignment</span>
+                Tasks
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="description">description</span>
+                Documents
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="fact_check">fact_check</span>
+                Approvals
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
+                Audit Logs
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="database">database</span>
+                Knowledge Base
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="extension">extension</span>
+                Integrations
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="security">security</span>
+                Permissions
+            </a>
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 dark:text-on-surface-variant hover:bg-surface-variant/10 dark:hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+                Settings
+            </a>
+</div>
+<div class="mt-auto border-t border-surface-variant/20 pt-sm">
+<a class="flex items-center gap-sm px-sm py-xs text-inverse-on-surface/80 hover:bg-surface-variant/10 transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_circle">account_circle</span>
+                Aarav Mehta
+            </a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-[280px] p-margin-desktop">
+<!-- Dashboard Header -->
+<div class="mb-lg">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Good morning, Aarav.</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Your AI workforce has 7 active workflows.</p>
+</div>
+<!-- KPIs -->
+<div class="grid grid-cols-4 gap-md mb-xl">
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded flex flex-col justify-between h-[120px]">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Active Workflows</span>
+<span class="font-display-lg text-display-lg text-primary">7</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded flex flex-col justify-between h-[120px]">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Pending Approvals</span>
+<div class="flex items-end gap-2">
+<span class="font-display-lg text-display-lg text-error">3</span>
+<span class="font-label-sm text-label-sm text-error bg-error-container px-2 py-1 rounded mb-2">ACTION REQ</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded flex flex-col justify-between h-[120px]">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tasks Completed Today</span>
+<span class="font-display-lg text-display-lg text-on-surface">24</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded flex flex-col justify-between h-[120px]">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Time Saved</span>
+<span class="font-display-lg text-display-lg text-on-surface">12.4h</span>
+</div>
+</div>
+<!-- Bento Grid Layout for Main Content -->
+<div class="grid grid-cols-12 gap-md mb-xl">
+<!-- Active Workflows List (Col 8) -->
+<div class="col-span-8 bg-surface-container-lowest border border-outline-variant rounded flex flex-col">
+<div class="bg-surface-container-low border-b border-outline-variant p-sm px-md flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md text-on-surface">Active Workflows</h3>
+<button class="font-label-md text-label-md text-primary flex items-center gap-1 hover:underline">
+                        View All <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+<div class="p-0">
+<!-- Workflow Row 1 -->
+<div class="p-md border-b border-outline-variant hover:bg-primary-fixed/30 transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface">Procurement Request #PR-2048</h4>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono mt-1 block">ID: WRK-993-A</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 bg-surface-variant text-on-surface-variant rounded border border-outline-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary block"></span> Waiting for approval
+                            </span>
+</div>
+<div class="flex items-center text-on-surface-variant font-label-md text-label-md mb-sm overflow-hidden">
+<span class="flex items-center gap-1 text-primary"><span class="material-symbols-outlined text-[16px]" data-icon="alt_route">alt_route</span> Coordinator</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" data-icon="travel_explore">travel_explore</span> Research</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" data-icon="gavel">gavel</span> Policy</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" data-icon="edit_document">edit_document</span> Draft</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1 font-bold text-on-surface border border-outline px-2 py-0.5 rounded"><span class="material-symbols-outlined text-[16px]" data-icon="person">person</span> Approval</span>
+</div>
+<div class="w-full bg-surface-variant h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-4/5"></div>
+</div>
+</div>
+<!-- Workflow Row 2 -->
+<div class="p-md border-b border-outline-variant hover:bg-primary-fixed/30 transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface">Data Compliance Audit Q3</h4>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono mt-1 block">ID: WRK-994-B</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 bg-primary-fixed text-on-primary-fixed rounded border border-primary-fixed-dim flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary pulse-indicator block"></span> Running
+                            </span>
+</div>
+<div class="flex items-center text-on-surface-variant font-label-md text-label-md mb-sm">
+<span class="flex items-center gap-1 text-primary"><span class="material-symbols-outlined text-[16px]" data-icon="alt_route">alt_route</span> Coordinator</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1 font-bold text-primary"><span class="material-symbols-outlined text-[16px]" data-icon="database">database</span> Data Agent</span>
+<span class="material-symbols-outlined text-[16px] mx-1" data-icon="chevron_right">chevron_right</span>
+<span class="flex items-center gap-1 text-outline"><span class="material-symbols-outlined text-[16px]" data-icon="gavel">gavel</span> Policy</span>
+</div>
+<div class="w-full bg-surface-variant h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-2/5"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Activity Feed (Col 4) -->
+<div class="col-span-4 bg-surface-container-lowest border border-outline-variant rounded flex flex-col">
+<div class="bg-surface-container-low border-b border-outline-variant p-sm px-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Agent Activity</h3>
+</div>
+<div class="p-md flex flex-col gap-md overflow-y-auto max-h-[300px]">
+<div class="flex gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0 mt-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit_document">edit_document</span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface"><span class="font-bold">Document Agent</span> drafted <i>Vendor Agreement v2</i>.</p>
+<span class="font-label-sm text-label-sm text-outline font-mono">10:31 AM • WRK-993</span>
+</div>
+</div>
+<div class="flex gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0 mt-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="gavel">gavel</span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface"><span class="font-bold">Policy Agent</span> verified compliance against CFR Title 41.</p>
+<span class="font-label-sm text-label-sm text-outline font-mono">10:28 AM • WRK-993</span>
+</div>
+</div>
+<div class="flex gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0 mt-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="travel_explore">travel_explore</span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface"><span class="font-bold">Research Agent</span> extracted supplier history from database.</p>
+<span class="font-label-sm text-label-sm text-outline font-mono">10:25 AM • WRK-993</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
