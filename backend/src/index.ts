@@ -15,7 +15,10 @@ const app = express();
 const port = process.env.PORT || 3001;
 
 // Initialize Database
-initDb();
+initDb().catch(err => {
+  console.error("Database initialization failed:", err);
+  process.exit(1);
+});
 
 // Middleware
 app.use(cors({

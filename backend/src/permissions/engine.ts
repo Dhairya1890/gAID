@@ -2,8 +2,9 @@ import db from '../db/database';
 import { PermissionCheck, PermissionResult, RiskLevel } from './types';
 
 export class PermissionEngine {
-  static check(check: PermissionCheck): PermissionResult {
-    const user = db.prepare('SELECT permissions FROM users WHERE id = ?').get(check.userId) as any;
+  static async check(check: PermissionCheck): Promise<PermissionResult> {
+    const users = await db`SELECT permissions FROM users WHERE id = ${check.userId}`;
+    const user = users[0];
     
     if (!user) {
       return { allowed: false, reason: 'User not found', requiresApproval: false, riskLevel: 'LOW' };

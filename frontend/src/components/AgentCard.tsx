@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import './AgentCard.css';
+import ReactMarkdown from 'react-markdown';
+
 
 interface AgentCardProps {
   agentName: string;
-  status: 'waiting' | 'active' | 'completed' | 'error';
+  status: 'waiting' | 'active' | 'completed' | 'error' | 'failed' | 'pending';
   activity: string;
   timeTakenMs?: number;
   toolsUsed?: string[];
   output?: any;
+  streamedOutput?: string;
 }
 
 const AgentCard: React.FC<AgentCardProps> = ({ 
@@ -16,7 +18,8 @@ const AgentCard: React.FC<AgentCardProps> = ({
   activity, 
   timeTakenMs, 
   toolsUsed, 
-  output 
+  output,
+  streamedOutput
 }) => {
   const [expanded, setExpanded] = useState(false);
 
@@ -24,8 +27,8 @@ const AgentCard: React.FC<AgentCardProps> = ({
     switch (status) {
       case 'completed': return <span className="status-icon success">✓</span>;
       case 'active': return <span className="status-pulse"></span>;
-      case 'error': return <span className="status-icon error">✗</span>;
-      case 'waiting': return <span className="status-icon waiting">○</span>;
+      case 'error': case 'failed': return <span className="status-icon error">✗</span>;
+      case 'waiting': case 'pending': return <span className="status-icon waiting">○</span>;
     }
   };
 
@@ -48,7 +51,7 @@ const AgentCard: React.FC<AgentCardProps> = ({
 
   return (
     <div className={`agent-card status-${status} card`}>
-      <div className="agent-card-header" onClick={() => output && setExpanded(!expanded)} style={{ cursor: output ? 'pointer' : 'default' }}>
+      <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow" onClick={() => (output || streamedOutput) && setExpanded(!expanded)} style={{ cursor: (output || streamedOutput) ? 'pointer' : 'default' }}>
         <div className="agent-status-indicator">
           {getStatusIcon()}
         </div>
@@ -78,9 +81,19 @@ const AgentCard: React.FC<AgentCardProps> = ({
         </div>
       )}
 
+      {status === 'active' && streamedOutput && (
+        <div className="agent-output markdown-body" style={{ padding: '12px', marginTop: '8px', background: '#f8f9fa', borderRadius: '4px' }}>
+          <ReactMarkdown>{streamedOutput}</ReactMarkdown>
+        </div>
+      )}
+
       {expanded && output && (
-        <div className="agent-output">
-          <pre>{JSON.stringify(output, null, 2)}</pre>
+        <div className="agent-output markdown-body">
+          {output.summary ? (
+            <ReactMarkdown>{output.summary}</ReactMarkdown>
+          ) : (
+            <pre>{JSON.stringify(output, null, 2)}</pre>
+          )}
         </div>
       )}
     </div>

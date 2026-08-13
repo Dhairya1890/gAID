@@ -1,35 +1,35 @@
 import React from 'react';
-import './Workflows.css';
+
 
 const Workflows: React.FC = () => {
-  const templates = [
-    { id: '1', name: 'Document Analysis & Summary', description: 'Extract key points, risks, and action items from long PDF documents.', agents: ['Researcher', 'Writer'], time: '~2 mins' },
-    { id: '2', name: 'Procurement Request Processing', description: 'Validate incoming requests against policies, draft response, seek approval.', agents: ['Coordinator', 'Researcher', 'Writer', 'Reviewer'], time: '~5 mins' },
-    { id: '3', name: 'Vendor Comparison', description: 'Analyze multiple vendor proposals and generate a comparative matrix.', agents: ['Researcher', 'Reviewer'], time: '~4 mins' },
-  ];
+  const templates: any[] = [];
 
   return (
     <div className="workflows-page">
-      <div className="page-header">
-        <h2>Workflow Templates</h2>
-        <button className="btn btn-primary">+ Create Template</button>
+      <div className="flex justify-between items-center mb-lg border-b border-outline-variant pb-sm">
+        <h2 className="font-headline-lg text-headline-lg text-on-surface mb-xs">Workflow Templates</h2>
+        <button className="bg-primary text-on-primary font-label-md text-label-md px-md py-xs rounded hover:bg-primary-container hover:text-on-primary-container transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1 border-none" onClick={() => alert('Custom template creation is coming soon!')}>+ Create Template</button>
       </div>
 
       <div className="workflows-grid">
-        {templates.map(template => (
-          <div key={template.id} className="workflow-template-card card">
-            <h3>{template.name}</h3>
-            <p>{template.description}</p>
-            <div className="template-meta">
-              <div className="agents-list">
-                <span className="label">Agents:</span>
-                {template.agents.map(a => <span key={a} className="badge badge-neutral">{a}</span>)}
+        {templates.length === 0 ? (
+          <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow">No custom templates defined yet.</div>
+        ) : (
+          templates.map(template => (
+            <div key={template.id} className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow">
+              <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">{template.name}</h3>
+              <p className="font-body-md text-body-md text-on-surface mb-sm">{template.description}</p>
+              <div className="template-meta">
+                <div className="agents-list">
+                  <span className="label">Agents:</span>
+                  {template.agents.map((a: string) => <span key={a} className="badge badge-neutral">{a}</span>)}
+                </div>
+                <span className="est-time">Est: {template.time}</span>
               </div>
-              <span className="est-time">Est: {template.time}</span>
+              <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1">Use Template</button>
             </div>
-            <button className="btn btn-ghost w-full mt-auto">Use Template</button>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );
