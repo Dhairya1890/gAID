@@ -55,6 +55,10 @@ const Sidebar: React.FC = () => {
           <span className="material-symbols-outlined text-[20px]">dashboard</span>
           Overview
         </NavLink>
+        <NavLink to="/chat" className={navItemClass}>
+          <span className="material-symbols-outlined text-[20px]">forum</span>
+          Chat
+        </NavLink>
         <NavLink to="/workspace" className={navItemClass}>
           <span className="material-symbols-outlined text-[20px]">smart_toy</span>
           AI Workforce

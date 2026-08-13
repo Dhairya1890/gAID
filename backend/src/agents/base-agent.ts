@@ -6,7 +6,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatOllama } from "@langchain/ollama";
 import { getConfig } from "../utils/config";
 
-function getModel() {
+export function getModel() {
   const config = getConfig();
   const provider = config.llmProvider;
   

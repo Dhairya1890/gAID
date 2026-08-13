@@ -9,6 +9,7 @@ import approvalsRouter from './routes/approvals';
 import documentsRouter from './routes/documents';
 import auditRouter from './routes/audit';
 import configRouter from './routes/config';
+import chatRouter from './routes/chat';
 
 dotenv.config();
 
@@ -40,6 +41,7 @@ app.use('/api/approvals', approvalsRouter);
 app.use('/api/documents', documentsRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/config', configRouter);
+app.use('/api/chat', chatRouter);
 
 // Error handling
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

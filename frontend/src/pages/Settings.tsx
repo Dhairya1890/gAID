@@ -16,6 +16,15 @@ const Settings: React.FC = () => {
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [refreshingModels, setRefreshingModels] = useState(false);
 
+  const updateModelIfMissing = (currentConfig: any, modelsList: any[]) => {
+    if (modelsList.length > 0 && currentConfig) {
+      const validNames = modelsList.map(m => m.name);
+      if (!validNames.includes(currentConfig.ollamaModel)) {
+        setConfig({ ...currentConfig, ollamaModel: validNames[0] });
+      }
+    }
+  };
+
   const fetchConfig = async () => {
     try {
       const [configData, ollamaData] = await Promise.all([
@@ -29,6 +38,7 @@ const Settings: React.FC = () => {
       } else if (ollamaData && ollamaData.models) {
         setOllamaError(null);
         setOllamaModels(ollamaData.models);
+        updateModelIfMissing(configData, ollamaData.models);
       }
     } catch (err) {
       console.error('Failed to load config', err);
@@ -47,6 +57,7 @@ const Settings: React.FC = () => {
       } else if (ollamaData && ollamaData.models) {
         setOllamaError(null);
         setOllamaModels(ollamaData.models);
+        updateModelIfMissing(config, ollamaData.models);
       } else {
         setOllamaModels([]);
       }
