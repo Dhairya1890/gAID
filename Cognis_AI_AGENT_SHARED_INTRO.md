@@ -1,8 +1,8 @@
-# GovFlow AI — Shared Agent Context
+# Cognis AI — Shared Agent Context
 
 ## Read This First
 
-You are joining an active hackathon project called **GovFlow AI**.
+You are joining an active hackathon project called **Cognis AI**.
 
 Your job is to modify and improve the existing repository as part of a six-person team. Another document will provide your specific role, ownership, features, and dependencies. This file only gives you the **shared product context and current repository state** that every agent needs before making changes.
 
@@ -12,7 +12,7 @@ We have approximately **one day remaining**, so prioritize a working, integrated
 
 ## 1. What We Are Building
 
-GovFlow AI is an **AI workforce platform for government employees**.
+Cognis AI is an **AI workforce platform for government employees**.
 
 The problem:
 
@@ -22,7 +22,7 @@ A generic chatbot can answer a question.
 
 Our product should go further:
 
-> **The employee gives GovFlow AI a task, and an AI workforce collaborates to actually perform that task while respecting permissions, human approval, and auditability.**
+> **The employee gives Cognis AI a task, and an AI workforce collaborates to actually perform that task while respecting permissions, human approval, and auditability.**
 
 The product is therefore not primarily a chatbot.
 
@@ -478,7 +478,7 @@ The target is a convincing, functioning vertical product.
 
 The final application should make this statement true:
 
-> **A government employee can give GovFlow AI a real office task, and a controlled team of AI agents can plan, research, create, review, and execute the work using authorized tools, pause for human approval when required, and produce a complete audit trail.**
+> **A government employee can give Cognis AI a real office task, and a controlled team of AI agents can plan, research, create, review, and execute the work using authorized tools, pause for human approval when required, and produce a complete audit trail.**
 
 That is the shared goal.
 

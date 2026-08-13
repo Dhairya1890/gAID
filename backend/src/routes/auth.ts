@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import db from '../db/database';
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'govflow-ai-secret-key-2025';
+const JWT_SECRET = process.env.JWT_SECRET || 'cognis-ai-secret-key-2025';
 
 export const authenticateToken = (req: any, res: Response, next: NextFunction) => {
   const authHeader = req.headers['authorization'];

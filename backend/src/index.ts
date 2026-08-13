@@ -8,6 +8,7 @@ import tasksRouter from './routes/tasks';
 import approvalsRouter from './routes/approvals';
 import documentsRouter from './routes/documents';
 import auditRouter from './routes/audit';
+import configRouter from './routes/config';
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.use('/api/tasks', tasksRouter);
 app.use('/api/approvals', approvalsRouter);
 app.use('/api/documents', documentsRouter);
 app.use('/api/audit', auditRouter);
+app.use('/api/config', configRouter);
 
 // Error handling
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -47,7 +49,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 app.listen(port, () => {
   console.log('=================================');
-  console.log('  GovFlow AI Backend');
+  console.log('  Cognis AI Backend');
   console.log('  Port: ' + port);
   console.log('  Status: Running');
   console.log('=================================');

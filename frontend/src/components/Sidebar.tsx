@@ -45,7 +45,7 @@ const Sidebar: React.FC = () => {
       id="sidebar"
     >
       <div className="px-sm py-md mb-md border-b border-surface-variant/20">
-        <h1 className="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">GovFlow AI</h1>
+        <h1 className="font-headline-md text-headline-md font-bold text-inverse-on-surface dark:text-on-surface">Cognis AI</h1>
         <p className="font-label-sm text-label-sm text-inverse-on-surface/60 uppercase mt-1 tracking-wider">
           Institutional Workforce
         </p>

@@ -6,7 +6,7 @@ async function delay(ms: number) {
 
 async function runTest() {
   const API_URL = 'http://localhost:3001/api';
-  console.log('Starting E2E test for GovFlow AI Workflow...');
+  console.log('Starting E2E test for Cognis AI Workflow...');
 
   try {
     // 1. Create a task (Procurement request)

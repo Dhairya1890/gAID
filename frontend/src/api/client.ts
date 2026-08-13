@@ -150,6 +150,28 @@ export const apiClient = {
     return res.json();
   },
 
+  async getConfig() {
+    const res = await fetch(`${API_BASE}/config`, { headers: getAuthHeader() });
+    if (!res.ok) throw new Error('Failed to fetch config');
+    return res.json();
+  },
+
+  async updateConfig(config: any) {
+    const res = await fetch(`${API_BASE}/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify(config),
+    });
+    if (!res.ok) throw new Error('Failed to update config');
+    return res.json();
+  },
+
+  async getOllamaModels() {
+    const res = await fetch(`${API_BASE}/config/ollama/models`, { headers: getAuthHeader() });
+    if (!res.ok) throw new Error('Failed to fetch ollama models');
+    return res.json();
+  },
+
   logout() {
     localStorage.removeItem('auth_token');
   }

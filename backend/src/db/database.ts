@@ -148,7 +148,7 @@ export const initDb = async () => {
       VALUES (
         'user-1',
         'Priyanka Shahani',
-        'priyanka@govflow.local',
+        'priyanka@cognis.local',
         'Senior Officer',
         'Procurement Department',
         ${JSON.stringify(['read:documents', 'write:documents', 'approve:procurement'])}

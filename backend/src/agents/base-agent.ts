@@ -3,22 +3,27 @@ import { getLangchainTools } from '../tools/langchain-tools';
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { ChatOllama } from "@langchain/ollama";
+import { getConfig } from "../utils/config";
 
 function getModel() {
-  const provider = process.env.LLM_PROVIDER || 'google';
+  const config = getConfig();
+  const provider = config.llmProvider;
+  
   if (provider === 'google' && process.env.GOOGLE_API_KEY) {
     return new ChatGoogleGenerativeAI({
       model: 'gemini-3.5-flash',
       temperature: 0,
     });
-  } else {
-    // Basic mock fallback if API key is missing or mock is explicitly requested
-    return {
-      invoke: async (inputs: any) => ({
-        messages: [{ content: JSON.stringify({ summary: "Mock agent response", score: 85 }) }]
-      })
-    } as any;
+  } else if (provider === 'ollama') {
+    return new ChatOllama({
+      baseUrl: config.ollamaBaseUrl,
+      model: config.ollamaModel,
+      temperature: 0,
+    });
   }
+  
+  throw new Error(`Unsupported or unconfigured LLM_PROVIDER: ${provider}`);
 }
 
 export class BaseAgent {

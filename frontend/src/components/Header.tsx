@@ -16,7 +16,7 @@ const Header: React.FC = () => {
       case '/workflows': return 'WORKFLOWS / TEMPLATES';
       case '/audit': return 'SYSTEM / AUDIT LOGS';
       case '/settings': return 'SYSTEM / SETTINGS';
-      default: return 'GOVFLOW AI';
+      default: return 'COGNIS AI';
     }
   };
 

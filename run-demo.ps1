@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 Write-Host "================================="
-Write-Host "  GovFlow AI - Repeatable Demo"
+Write-Host "  Cognis AI - Repeatable Demo"
 Write-Host "================================="
 Write-Host "Starting servers in the background..."
 
