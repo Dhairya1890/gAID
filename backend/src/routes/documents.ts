@@ -57,6 +57,75 @@ router.post('/', async (req: Request, res: Response) => {
   res.json({ id, title });
 });
 
+// PUT /api/documents/:id — edit an existing document
+router.put('/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { title, content, tags } = req.body;
+
+  try {
+    let docs = await db`SELECT * FROM documents WHERE id = ${id}`;
+    let table = 'documents';
+    
+    if (docs.length === 0) {
+      docs = await db`SELECT * FROM knowledge_base WHERE id = ${id}`;
+      table = 'knowledge_base';
+    }
+
+    if (docs.length === 0) return res.status(404).json({ error: 'Document not found' });
+    const doc = docs[0];
+
+    const newTitle = title ?? doc.title;
+    const newContent = content ?? doc.content;
+    const newTags = tags ? (typeof tags === 'string' ? tags : JSON.stringify(tags)) : doc.tags;
+
+    if (table === 'documents') {
+      await db`UPDATE documents SET title = ${newTitle}, content = ${newContent}, tags = ${newTags} WHERE id = ${id}`;
+    } else {
+      await db`UPDATE knowledge_base SET title = ${newTitle}, content = ${newContent}, tags = ${newTags} WHERE id = ${id}`;
+    }
+
+    res.json({ success: true, id, title: newTitle });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/documents/:id/download — download document as file
+router.get('/:id/download', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    let docs = await db`SELECT * FROM documents WHERE id = ${id}`;
+    if (docs.length === 0) {
+      docs = await db`SELECT * FROM knowledge_base WHERE id = ${id}`;
+    }
+    if (docs.length === 0) return res.status(404).json({ error: 'Document not found' });
+    
+    const doc = docs[0];
+    const type = doc.type?.toLowerCase() || 'txt';
+    let mimeType = 'text/plain';
+    let ext = '.txt';
+
+    if (type.includes('csv')) {
+      mimeType = 'text/csv';
+      ext = '.csv';
+    } else if (type.includes('md') || type.includes('markdown')) {
+      mimeType = 'text/markdown';
+      ext = '.md';
+    } else if (type.includes('json')) {
+      mimeType = 'application/json';
+      ext = '.json';
+    }
+
+    const filename = `${doc.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}${ext}`;
+    
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Type', mimeType);
+    res.send(doc.content);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST /api/documents/upload-file — file upload with parsing + embedding
 router.post('/upload-file', upload.single('file'), async (req: Request, res: Response) => {
   if (!req.file) {

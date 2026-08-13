@@ -41,11 +41,10 @@ let vectorStore: SimpleMemoryVectorStore | null = null;
 export async function initRAG() {
   if (vectorStore) return;
   
-  // Use a mock embedding function if API key is invalid or provider is mock
   let embeddings: any;
   const provider = process.env.LLM_PROVIDER || 'google';
   
-  if (provider === 'google' && process.env.GOOGLE_API_KEY) {
+  if (process.env.GOOGLE_API_KEY) {
     embeddings = new GoogleGenerativeAIEmbeddings({
       model: "gemini-embedding-2", 
     });
@@ -59,12 +58,12 @@ export async function initRAG() {
 
   vectorStore = new SimpleMemoryVectorStore(embeddings);
 
-  // Load existing knowledge base documents from Postgres
-  const docs = await db`SELECT id, title, content FROM knowledge_base`;
+  // Load knowledge base documents — store department in metadata for scoping
+  const docs = await db`SELECT id, title, content, department FROM knowledge_base`;
   
   const lcDocs = docs.map(d => new Document({
     pageContent: `Title: ${d.title}\n\n${d.content}`,
-    metadata: { id: d.id, title: d.title }
+    metadata: { id: d.id, title: d.title, department: d.department || 'shared' }
   }));
 
   if (lcDocs.length > 0) {
@@ -72,15 +71,45 @@ export async function initRAG() {
   }
 }
 
-export async function semanticSearch(query: string, limit = 3) {
+/**
+ * Semantic search with optional department scoping.
+ * Strategy:
+ *   1. Search documents matching the department first (dept-specific KB)
+ *   2. If fewer than `limit` results found, backfill from shared/cross-dept docs
+ * This ensures department agents get contextually relevant docs while still
+ * having access to shared policies when the dept KB is sparse.
+ */
+export async function semanticSearch(query: string, limit = 3, departmentName?: string) {
   if (!vectorStore) await initRAG();
-  
   if (!vectorStore) return [];
 
-  const results = await vectorStore.similaritySearch(query, limit);
-  return results.map(r => ({
+  const results = await vectorStore.similaritySearch(query, limit * 3); // over-fetch to allow filtering
+
+  if (departmentName) {
+    // Split into dept-specific and shared/other docs
+    const deptDocs    = results.filter(r => r.metadata.department?.toLowerCase() === departmentName.toLowerCase());
+    const sharedDocs  = results.filter(r =>
+      !r.metadata.department ||
+      r.metadata.department.toLowerCase() === 'shared' ||
+      r.metadata.department.toLowerCase() !== departmentName.toLowerCase()
+    );
+
+    // Prioritise dept docs, backfill with shared
+    const merged = [...deptDocs, ...sharedDocs].slice(0, limit);
+
+    return merged.map(r => ({
+      id: r.metadata.id,
+      title: r.metadata.title,
+      department: r.metadata.department,
+      relevantExcerpts: [r.pageContent.substring(0, 800)],
+      relevance: 'HIGH'
+    }));
+  }
+
+  return results.slice(0, limit).map(r => ({
     id: r.metadata.id,
     title: r.metadata.title,
+    department: r.metadata.department,
     relevantExcerpts: [r.pageContent.substring(0, 800)],
     relevance: 'HIGH'
   }));

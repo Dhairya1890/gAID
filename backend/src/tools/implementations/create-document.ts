@@ -11,8 +11,8 @@ export const CreateDocumentTool: Tool = {
   async execute(input: any, context: any) {
     const id = uuidv4();
     await db`
-      INSERT INTO documents (id, title, content, type, department, created_by)
-      VALUES (${id}, ${input.title}, ${input.content}, ${input.type || 'Draft'}, 'General', ${context.userId || 'system'})
+      INSERT INTO knowledge_base (id, title, content, type, department)
+      VALUES (${id}, ${input.title}, ${input.content}, ${input.type || 'Draft'}, 'General')
     `;
     return { id, title: input.title, status: 'created' };
   }

@@ -10,6 +10,9 @@ interface Approval {
   status: string;
   reason?: string;
   proposed_changes?: string;
+  target_user_id?: string;
+  target_department_id?: string;
+  target_department_name?: string;
 }
 
 const Approvals: React.FC = () => {
@@ -70,7 +73,15 @@ const Approvals: React.FC = () => {
             <div key={approval.id} className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm hover:border-primary transition-colors">
               <div className="flex justify-between items-start">
                 <div>
-                  <h4 className="font-headline-md text-headline-md text-on-surface">{approval.action_description}</h4>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-headline-md text-headline-md text-on-surface">{approval.action_description}</h4>
+                    {approval.target_department_name && (
+                      <span className="font-label-sm text-label-sm px-2 py-0.5 bg-tertiary-container text-on-tertiary-container rounded-full flex items-center gap-1 border border-tertiary/20">
+                        <span className="material-symbols-outlined text-[14px]">escalator</span>
+                        Escalated: {approval.target_department_name}
+                      </span>
+                    )}
+                  </div>
                   <span className="font-label-sm text-label-sm text-outline font-mono mt-1 block">Workflow: {approval.workflow_id?.substring(0, 8)}...</span>
                 </div>
                 <span className="font-label-sm text-label-sm px-2 py-1 bg-error-container text-on-error-container rounded font-bold tracking-wider uppercase">PENDING</span>

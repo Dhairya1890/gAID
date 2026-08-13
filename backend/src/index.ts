@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { initDb } from './db/database';
+import { authenticateToken, requireAdmin } from './routes/auth';
 
 import authRouter from './routes/auth';
 import tasksRouter from './routes/tasks';
@@ -10,6 +11,7 @@ import documentsRouter from './routes/documents';
 import auditRouter from './routes/audit';
 import configRouter from './routes/config';
 import chatRouter from './routes/chat';
+import departmentsRouter from './routes/departments';
 
 dotenv.config();
 
@@ -36,12 +38,19 @@ app.get('/health', (_req, res) => {
 
 // Routes
 app.use('/api/auth', authRouter);
+
+// Apply auth to all subsequent routes
+app.use('/api', authenticateToken);
+
 app.use('/api/tasks', tasksRouter);
 app.use('/api/approvals', approvalsRouter);
 app.use('/api/documents', documentsRouter);
-app.use('/api/audit', auditRouter);
-app.use('/api/config', configRouter);
 app.use('/api/chat', chatRouter);
+app.use('/api/departments', departmentsRouter);
+app.use('/api/config', configRouter);
+
+// Apply requireAdmin to admin-only routes
+app.use('/api/audit', requireAdmin, auditRouter);
 
 // Error handling
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

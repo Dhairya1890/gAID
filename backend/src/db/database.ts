@@ -9,11 +9,25 @@ if (!connectionString) {
 
 const sql = postgres(connectionString, {
   ssl: 'require',
-  max: 10
+  max: 10,
+  idle_timeout: 20,
+  max_lifetime: 60 * 30
 });
 
 export const initDb = async () => {
   // Initialize database schema
+
+  // --- Departments (must come before users) ---
+  await sql`
+    CREATE TABLE IF NOT EXISTS departments (
+      id   TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      description TEXT,
+      head_user_id TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
   await sql`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
@@ -21,8 +35,14 @@ export const initDb = async () => {
       email TEXT UNIQUE NOT NULL,
       role TEXT NOT NULL,
       department TEXT NOT NULL,
+      department_id TEXT REFERENCES departments(id),
       permissions TEXT NOT NULL
     )
+  `;
+
+  // Migrate: add department_id to users if it doesn't exist yet
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS department_id TEXT REFERENCES departments(id)
   `;
 
   await sql`
@@ -33,10 +53,16 @@ export const initDb = async () => {
       description TEXT NOT NULL,
       status TEXT NOT NULL,
       workflow_id TEXT,
+      department_id TEXT REFERENCES departments(id),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users (id)
     )
+  `;
+
+  // Migrate: add department_id to tasks if it doesn't exist yet
+  await sql`
+    ALTER TABLE tasks ADD COLUMN IF NOT EXISTS department_id TEXT REFERENCES departments(id)
   `;
 
   await sql`
@@ -90,11 +116,17 @@ export const initDb = async () => {
       decision TEXT,
       decision_reason TEXT,
       decided_at TIMESTAMP,
+      target_user_id TEXT REFERENCES users(id),
+      target_department_id TEXT REFERENCES departments(id),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (workflow_id) REFERENCES workflows (id),
       FOREIGN KEY (step_id) REFERENCES workflow_steps (id)
     )
   `;
+
+  // Migrate approvals table
+  await sql`ALTER TABLE approvals ADD COLUMN IF NOT EXISTS target_user_id TEXT REFERENCES users(id)`;
+  await sql`ALTER TABLE approvals ADD COLUMN IF NOT EXISTS target_department_id TEXT REFERENCES departments(id)`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS documents (
@@ -140,19 +172,44 @@ export const initDb = async () => {
     )
   `;
 
+  // Seed departments
+  const deptCount = await sql`SELECT COUNT(*) as count FROM departments`;
+  if (parseInt(deptCount[0].count) === 0) {
+    const defaultDepts = [
+      { id: 'dept-procurement', name: 'Procurement', description: 'Manages sourcing, vendor relations and procurement workflows' },
+      { id: 'dept-finance',     name: 'Finance',     description: 'Handles budgets, financial reporting and approvals' },
+      { id: 'dept-it',          name: 'IT',           description: 'Manages technology infrastructure and software systems' },
+      { id: 'dept-legal',       name: 'Legal',        description: 'Oversees contracts, compliance and legal review' },
+      { id: 'dept-hr',          name: 'HR',           description: 'Human resources, onboarding and personnel management' },
+    ];
+    for (const dept of defaultDepts) {
+      await sql`
+        INSERT INTO departments (id, name, description)
+        VALUES (${dept.id}, ${dept.name}, ${dept.description})
+      `;
+    }
+  }
+
   // Seed user
   const userCount = await sql`SELECT COUNT(*) as count FROM users`;
   if (parseInt(userCount[0].count) === 0) {
     await sql`
-      INSERT INTO users (id, name, email, role, department, permissions)
+      INSERT INTO users (id, name, email, role, department, department_id, permissions)
       VALUES (
         'user-1',
         'Priyanka Shahani',
         'priyanka@cognis.local',
         'Senior Officer',
         'Procurement Department',
+        'dept-procurement',
         ${JSON.stringify(['read:documents', 'write:documents', 'approve:procurement'])}
       )
+    `;
+  } else {
+    // Backfill department_id for existing seeded user if missing
+    await sql`
+      UPDATE users SET department_id = 'dept-procurement'
+      WHERE id = 'user-1' AND department_id IS NULL
     `;
   }
 

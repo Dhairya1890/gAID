@@ -32,13 +32,11 @@ export class BaseAgent {
   async execute(context: AgentContext, task: string): Promise<AgentResult> {
     const startTime = Date.now();
     try {
-      const tools = getLangchainTools(context);
+      let tools = getLangchainTools(context);
+      if (this.config.tools) {
+        tools = tools.filter(t => this.config.tools?.includes(t.name));
+      }
       const model = getModel();
-      
-      const agent = createReactAgent({
-        llm: model,
-        tools,
-      });
 
       let userPrompt = `Task: ${task}\n\nOriginal Request: ${context.originalRequest || 'N/A'}`;
       if (context.knowledgeContext) {
@@ -57,8 +55,24 @@ export class BaseAgent {
         ],
       };
 
-      const result = await agent.invoke(inputs);
-      const finalMessageContent = result.messages[result.messages.length - 1].content;
+      let finalMessageContent;
+      let toolsUsed: string[] = [];
+
+      if (tools.length > 0) {
+        const agent = createReactAgent({
+          llm: model,
+          tools,
+        });
+        const result = await agent.invoke(inputs);
+        finalMessageContent = result.messages[result.messages.length - 1].content;
+        toolsUsed = result.messages
+          .filter((m: any) => m._getType() === 'tool')
+          .map((m: any) => m.name);
+      } else {
+        const result = await model.invoke(inputs.messages);
+        finalMessageContent = result.content;
+      }
+
       const finalMessage = typeof finalMessageContent === 'string' ? finalMessageContent : JSON.stringify(finalMessageContent);
       
       let parsedData = {};
@@ -71,10 +85,7 @@ export class BaseAgent {
         parsedData = { summary: finalMessage };
       }
 
-      // Extract tools used from the message history
-      const toolsUsed = result.messages
-        .filter((m: any) => m._getType() === 'tool')
-        .map((m: any) => m.name);
+      // toolsUsed is already extracted above
 
       return {
         agentName: this.config.name,
@@ -100,13 +111,11 @@ export class BaseAgent {
   async stream(context: AgentContext, task: string, onChunk: (chunk: string) => void): Promise<AgentResult> {
     const startTime = Date.now();
     try {
-      const tools = getLangchainTools(context);
+      let tools = getLangchainTools(context);
+      if (this.config.tools) {
+        tools = tools.filter(t => this.config.tools?.includes(t.name));
+      }
       const model = getModel();
-      
-      const agent = createReactAgent({
-        llm: model,
-        tools,
-      });
 
       let userPrompt = `Task: ${task}\n\nOriginal Request: ${context.originalRequest || 'N/A'}`;
       if (context.knowledgeContext) {
@@ -127,17 +136,32 @@ export class BaseAgent {
 
       let fullText = '';
       let toolsUsed: string[] = [];
-      const stream = await agent.streamEvents(inputs, { version: "v2" });
-      
-      for await (const event of stream) {
-        if (event.event === "on_chat_model_stream") {
-          const chunk = event.data?.chunk?.content || "";
-          if (chunk) {
-            fullText += chunk;
-            onChunk(chunk);
+
+      if (tools.length > 0) {
+        const agent = createReactAgent({
+          llm: model,
+          tools,
+        });
+        const stream = await agent.streamEvents(inputs, { version: "v2" });
+        for await (const event of stream) {
+          if (event.event === "on_chat_model_stream") {
+            const chunk = event.data?.chunk?.content || "";
+            if (chunk) {
+              fullText += chunk;
+              onChunk(chunk);
+            }
+          } else if (event.event === "on_tool_start") {
+            toolsUsed.push(event.name);
           }
-        } else if (event.event === "on_tool_start") {
-          toolsUsed.push(event.name);
+        }
+      } else {
+        const stream = await model.stream(inputs.messages);
+        for await (const chunk of stream) {
+          const content = chunk.content || "";
+          if (content) {
+            fullText += content;
+            onChunk(content as string);
+          }
         }
       }
 

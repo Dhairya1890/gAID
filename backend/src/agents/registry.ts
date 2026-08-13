@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent';
-import { coordinatorAgent, researchAgent, policyAgent, documentAgent, reviewAgent, executionAgent } from './index';
+import { coordinatorAgent, researchAgent, policyAgent, documentAgent, reviewAgent, executionAgent, assistantAgent } from './index';
 
 export const agentRegistry: Record<string, BaseAgent> = {
   coordinator: coordinatorAgent,
@@ -7,7 +7,8 @@ export const agentRegistry: Record<string, BaseAgent> = {
   policy: policyAgent,
   document: documentAgent,
   review: reviewAgent,
-  execution: executionAgent
+  execution: executionAgent,
+  assistant: assistantAgent
 };
 
 export const getAgent = (id: string): BaseAgent => {

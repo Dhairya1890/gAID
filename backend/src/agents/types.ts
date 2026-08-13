@@ -3,6 +3,7 @@ export interface AgentConfig {
   name: string;
   role: string;
   systemPrompt: string;
+  tools?: string[];
   permittedTools?: string[];
   permittedDataSources?: string[];
   permissionLevel?: string;

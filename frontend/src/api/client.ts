@@ -114,6 +114,12 @@ export const apiClient = {
     return res.json();
   },
 
+  async getUsers() {
+    const res = await fetch(`${API_BASE}/auth/users`, { headers: getAuthHeader() });
+    if (!res.ok) throw new Error('Failed to fetch users');
+    return res.json();
+  },
+
   async updateProfile(name: string) {
     const res = await fetch(`${API_BASE}/auth/profile`, {
       method: 'PUT',
@@ -169,6 +175,87 @@ export const apiClient = {
   async getOllamaModels() {
     const res = await fetch(`${API_BASE}/config/ollama/models`, { headers: getAuthHeader() });
     if (!res.ok) throw new Error('Failed to fetch ollama models');
+    return res.json();
+  },
+
+  async getDepartments() {
+    const res = await fetch(`${API_BASE}/departments`, { headers: getAuthHeader() });
+    if (!res.ok) throw new Error('Failed to fetch departments');
+    return res.json();
+  },
+
+  async getDepartment(id: string) {
+    const res = await fetch(`${API_BASE}/departments/${id}`, { headers: getAuthHeader() });
+    if (!res.ok) throw new Error('Failed to fetch department');
+    return res.json();
+  },
+
+  async createDepartment(data: { name: string; description?: string; headUserId?: string }) {
+    const res = await fetch(`${API_BASE}/departments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Failed to create department' }));
+      throw new Error(err.error || 'Failed to create department');
+    }
+    return res.json();
+  },
+
+  async createDocument(data: { title: string; content: string; type?: string; tags?: string[] }) {
+    const res = await fetch(`${API_BASE}/documents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create document');
+    return res.json();
+  },
+
+  async updateDocument(id: string, data: { title?: string; content?: string; tags?: string[] }) {
+    const res = await fetch(`${API_BASE}/documents/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update document');
+    return res.json();
+  },
+
+  getDocumentDownloadUrl(id: string) {
+    return `${API_BASE}/documents/${id}/download`;
+  },
+
+  async updateDepartment(id: string, data: { name?: string; description?: string; headUserId?: string }) {
+    const res = await fetch(`${API_BASE}/departments/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update department');
+    return res.json();
+  },
+
+  async deleteDepartment(id: string) {
+    const res = await fetch(`${API_BASE}/departments/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeader(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Failed to delete department' }));
+      throw new Error(err.error || 'Failed to delete department');
+    }
+    return res.json();
+  },
+
+  async assignUserToDepartment(departmentId: string, userId: string) {
+    const res = await fetch(`${API_BASE}/departments/${departmentId}/assign-user`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify({ userId }),
+    });
+    if (!res.ok) throw new Error('Failed to assign user to department');
     return res.json();
   },
 

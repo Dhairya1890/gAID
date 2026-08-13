@@ -24,10 +24,11 @@ const Dashboard: React.FC = () => {
 
         const activeTasks = tasks.filter((t: any) => t.status === 'running' || t.status === 'in_progress').length;
         const completedTasks = tasks.filter((t: any) => t.status === 'completed').length;
+        const pendingApprovals = approvals.filter((a: any) => a.status === 'pending').length;
         
         setMetrics({
           activeTasks,
-          pendingApprovals: approvals.length,
+          pendingApprovals,
           completedTasks,
           totalDocs: docs.length
         });
@@ -38,7 +39,7 @@ const Dashboard: React.FC = () => {
       }
     };
     fetchDashboardData();
-  }, []);
+  }, [user?.id]);
 
   return (
     <div>

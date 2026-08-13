@@ -14,16 +14,17 @@ workflowEvents.setMaxListeners(50);
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const GraphState = Annotation.Root({
-  workflowId: Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
-  taskId: Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
-  userId: Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
+  workflowId:      Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
+  taskId:          Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
+  userId:          Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
+  departmentId:    Annotation<string | null>({ reducer: (x, y) => y ?? x, default: () => null }),
   originalRequest: Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
-  knowledgeContext: Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
-  plan: Annotation<any>({ reducer: (x, y) => y ?? x, default: () => null }),
-  classification: Annotation<'SIMPLE' | 'COMPLEX'>({ reducer: (x, y) => y ?? x, default: () => 'COMPLEX' }),
-  currentStepIndex: Annotation<number>({ reducer: (x, y) => y ?? x, default: () => 0 }),
+  knowledgeContext:Annotation<string>({ reducer: (x, y) => y ?? x, default: () => "" }),
+  plan:            Annotation<any>({ reducer: (x, y) => y ?? x, default: () => null }),
+  classification:  Annotation<'SIMPLE' | 'COMPLEX' | undefined>({ reducer: (x, y) => y ?? x, default: () => 'COMPLEX' }),
+  currentStepIndex:Annotation<number>({ reducer: (x, y) => y ?? x, default: () => 0 }),
   previousResults: Annotation<Record<string, any>>({ reducer: (x, y) => ({ ...x, ...y }), default: () => ({}) }),
-  status: Annotation<'running' | 'pending_approval' | 'completed' | 'failed' | 'rejected'>({ reducer: (x, y) => y ?? x, default: () => "running" }),
+  status:          Annotation<'running' | 'pending_approval' | 'completed' | 'failed' | 'rejected'>({ reducer: (x, y) => y ?? x, default: () => "running" }),
 });
 
 export type WorkflowState = typeof GraphState.State;
@@ -48,7 +49,7 @@ async function routerNode(state: WorkflowState): Promise<Partial<WorkflowState>>
     knowledgeContext: state.knowledgeContext
   };
 
-  const prompt = `You are a triage router. Decide if the user's request is SIMPLE (just requires a text response, summarization, or basic explanation) or COMPLEX (requires creating a document, reviewing, searching for policies, or getting approval). Reply ONLY with a valid JSON object: {"classification": "SIMPLE" | "COMPLEX", "reason": "..."}`;
+  const prompt = `You are a triage router. Decide if the user's request is SIMPLE (only a basic conversational greeting or 1-sentence question) or COMPLEX (requires analyzing data, classifying complaints, summarizing, generating responses, creating a document, searching for policies, or getting approval). ANY task where the user asks to process data, generate a response, or store output MUST be classified as COMPLEX so it goes through the full document pipeline. Reply ONLY with a valid JSON object: {"classification": "SIMPLE" | "COMPLEX", "reason": "..."}`;
   
   try {
     const response = await routerAgent.execute(context, prompt);
@@ -90,7 +91,7 @@ async function simpleAgentNode(state: WorkflowState): Promise<Partial<WorkflowSt
     data: { task: 'Processing request...', stepIndex: 1, totalSteps: 1 }
   });
 
-  const assistant = getAgent('execution'); // Using execution agent for general task
+  const assistant = getAgent('assistant'); // Using dedicated assistant agent for simple tasks
   const context: AgentContext = {
     workflowId: state.workflowId,
     taskId: state.taskId,
@@ -198,11 +199,11 @@ async function agentNode(state: WorkflowState): Promise<Partial<WorkflowState>> 
       || 'No document content available';
 
     await db`
-      INSERT INTO approvals (id, workflow_id, step_id, status, action_description, reason, proposed_changes, agent_id)
+      INSERT INTO approvals (id, workflow_id, step_id, status, action_description, reason, proposed_changes, agent_id, target_department_id)
       VALUES (${approvalId}, ${state.workflowId}, ${stepId}, 'pending',
       'Submit and finalize the official procurement response document',
       'Requires your approval before it can be finalized and recorded.',
-      ${proposedDocument}, 'human')
+      ${proposedDocument}, 'human', ${state.departmentId})
     `;
 
     await db`
@@ -236,9 +237,9 @@ async function agentNode(state: WorkflowState): Promise<Partial<WorkflowState>> 
   // --- Permission check ---
   const permissionCheck = await PermissionEngine.check({
     userId: state.userId || 'user-1',
+    agentId: step.agent,
     action: step.agent === 'document' ? 'create:documents' : `execute:${step.agent}`,
-    resource: step.agent,
-    context: { workflowId: state.workflowId }
+    resource: step.agent
   });
 
   if (!permissionCheck.allowed) {
@@ -348,32 +349,41 @@ const workflowGraph = new StateGraph(GraphState)
 
 
 export class WorkflowEngine {
-  private async getKnowledgeContext(query?: string): Promise<string> {
+  private async getKnowledgeContext(query?: string, departmentName?: string): Promise<string> {
     try {
-      // Use RAG vector search when a query is available
       if (query) {
-        const results = await semanticSearch(query, 5);
+        // Pass department name so RAG prioritises dept-specific documents first
+        const results = await semanticSearch(query, 5, departmentName);
         if (results && results.length > 0) {
-          return results.map((r: any) => `=== ${r.title} ===\n${r.relevantExcerpts?.join('\n') || ''}`).join('\n\n---\n\n');
+          return results.map((r: any) =>
+            `=== ${r.title}${r.department ? ` [${r.department}]` : ''} ===\n${r.relevantExcerpts?.join('\n') || ''}`
+          ).join('\n\n---\n\n');
         }
       }
     } catch (err) {
       console.warn('RAG search failed in engine, falling back to full KB load:', err);
     }
     // Fallback: load all knowledge base documents
-    const docs = await db`SELECT title, content FROM knowledge_base LIMIT 10`;
-    return docs.map((d: any) => `=== ${d.title} ===\n${d.content}`).join('\n\n---\n\n');
+    const docs = await db`SELECT title, content, department FROM knowledge_base LIMIT 10`;
+    return docs.map((d: any) => `=== ${d.title}${d.department ? ` [${d.department}]` : ''} ===\n${d.content}`).join('\n\n---\n\n');
   }
 
-  async startWorkflow(taskId: string, userId: string, initialInput: string): Promise<string> {
+  async startWorkflow(taskId: string, userId: string, initialInput: string, departmentId?: string | null): Promise<string> {
     const workflowId = uuidv4();
+
+    // Resolve department name for KB scoping
+    let departmentName: string | undefined;
+    if (departmentId) {
+      const depts = await db`SELECT name FROM departments WHERE id = ${departmentId}`;
+      departmentName = depts[0]?.name;
+    }
 
     await db`INSERT INTO workflows (id, task_id, template_id, status) VALUES (${workflowId}, ${taskId}, 'default', 'running')`;
     await db`UPDATE tasks SET status = 'in_progress', workflow_id = ${workflowId} WHERE id = ${taskId}`;
     await db`INSERT INTO audit_events (id, workflow_id, task_id, user_id, agent_name, action, output_summary) VALUES (${uuidv4()}, ${workflowId}, ${taskId}, ${userId}, 'System', 'workflow_started', 'User submitted a new task')`;
 
     setTimeout(() => {
-      this.runGraph(workflowId, taskId, userId, initialInput).catch(err => {
+      this.runGraph(workflowId, taskId, userId, initialInput, undefined, departmentId, departmentName).catch(err => {
         console.error('Workflow execution error:', err);
       });
     }, 800);
@@ -381,7 +391,7 @@ export class WorkflowEngine {
     return workflowId;
   }
 
-  private async runGraph(workflowId: string, taskId: string, userId: string, initialInput: string, initialState?: Partial<WorkflowState>) {
+  private async runGraph(workflowId: string, taskId: string, userId: string, initialInput: string, initialState?: Partial<WorkflowState>, departmentId?: string | null, departmentName?: string) {
     try {
       if (!initialState) {
         workflowEvents.emit('event', { type: 'workflow_start', workflowId, data: { taskId } });
@@ -392,8 +402,10 @@ export class WorkflowEngine {
         workflowId,
         taskId,
         userId,
+        departmentId: departmentId ?? null,
         originalRequest: initialInput,
-        knowledgeContext: await this.getKnowledgeContext(initialInput),
+        knowledgeContext: await this.getKnowledgeContext(initialInput, departmentName),
+        classification: 'COMPLEX',
         plan: null,
         currentStepIndex: 0,
         previousResults: {},
@@ -452,14 +464,18 @@ export class WorkflowEngine {
     const currentStepIndex = (workflow.current_step || 0) + 1; // Resume AFTER the approval step
     const knowledgeContext = await this.getKnowledgeContext();
 
-    // Resume through the LangGraph graph — not a manual while loop
-    await this.runGraph(workflowId, workflow.task_id, 'user-1', '', {
-      plan,
-      currentStepIndex,
-      knowledgeContext,
-      previousResults: {},
-      status: 'running'
-    });
+    // Resume through the LangGraph graph asynchronously to avoid blocking the HTTP request
+    setTimeout(() => {
+      this.runGraph(workflowId, workflow.task_id, 'user-1', '', {
+        plan,
+        currentStepIndex,
+        knowledgeContext,
+        previousResults: {},
+        status: 'running'
+      }).catch(err => {
+        console.error('Error resuming workflow:', err);
+      });
+    }, 0);
   }
 }
 

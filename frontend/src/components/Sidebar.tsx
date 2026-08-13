@@ -37,6 +37,8 @@ const Sidebar: React.FC = () => {
         : 'text-surface/70 hover:bg-surface/10 hover:text-surface'
     }`;
 
+  const isAdmin = user?.role === 'Admin' || user?.role === 'Senior Officer' || user?.id === 'user-1';
+
   return (
     <nav
       className={`bg-on-surface text-surface font-body-sm text-body-sm label:font-label-md text-label-md w-[280px] h-screen fixed left-0 top-0 border-r border-outline-variant flat no shadows flex flex-col p-sm gap-xs z-50 transition-transform duration-300 ${
@@ -63,10 +65,12 @@ const Sidebar: React.FC = () => {
           <span className="material-symbols-outlined text-[20px]">smart_toy</span>
           AI Workforce
         </NavLink>
-        <NavLink to="/workflows" className={navItemClass}>
-          <span className="material-symbols-outlined text-[20px]">account_tree</span>
-          Workflows
-        </NavLink>
+        {isAdmin && (
+          <NavLink to="/workflows" className={navItemClass}>
+            <span className="material-symbols-outlined text-[20px]">account_tree</span>
+            Workflows
+          </NavLink>
+        )}
         <NavLink to="/tasks" className={navItemClass}>
           <span className="material-symbols-outlined text-[20px]">assignment</span>
           Tasks
@@ -80,15 +84,19 @@ const Sidebar: React.FC = () => {
           Approvals
           {pendingCount > 0 && <span className="ml-auto bg-error text-on-error rounded-full px-2 py-0.5 text-xs">{pendingCount}</span>}
         </NavLink>
-        <NavLink to="/audit" className={navItemClass}>
-          <span className="material-symbols-outlined text-[20px]">history</span>
-          Audit Logs
-        </NavLink>
+        {isAdmin && (
+          <NavLink to="/audit" className={navItemClass}>
+            <span className="material-symbols-outlined text-[20px]">history</span>
+            Audit Logs
+          </NavLink>
+        )}
       </div>
       <div className="mt-auto border-t border-surface-variant/20 pt-sm">
         <NavLink to="/settings" className={navItemClass}>
-          <span className="material-symbols-outlined text-[20px]">account_circle</span>
-          {user?.name || 'Aarav Mehta'}
+          <span className="material-symbols-outlined text-[20px]">
+            {isAdmin ? 'admin_panel_settings' : 'settings'}
+          </span>
+          {isAdmin ? (user?.name || 'Admin Panel') : 'Settings'}
         </NavLink>
       </div>
     </nav>

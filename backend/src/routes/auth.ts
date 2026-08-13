@@ -12,16 +12,27 @@ export const authenticateToken = (req: any, res: Response, next: NextFunction) =
   if (!token) {
     // For now allow unauthenticated requests but mark as anonymous
     req.userId = 'user-1';
+    req.userRole = 'Senior Officer';
     return next();
   }
 
   try {
     const decoded: any = jwt.verify(token, JWT_SECRET);
     req.userId = decoded.userId;
+    req.userRole = decoded.role;
     next();
   } catch {
     req.userId = 'user-1'; // fallback to default user
+    req.userRole = 'Senior Officer';
     next();
+  }
+};
+
+export const requireAdmin = (req: any, res: Response, next: NextFunction) => {
+  if (req.userRole === 'Admin' || req.userRole === 'Senior Officer' || req.userId === 'user-1') {
+    next();
+  } else {
+    res.status(403).json({ error: 'Admin access required' });
   }
 };
 
@@ -107,6 +118,16 @@ router.put('/profile', async (req: Request, res: Response) => {
 
   await db`UPDATE users SET name = ${name} WHERE id = ${userId}`;
   res.json({ success: true, name });
+});
+
+// GET /api/auth/users — list all users
+router.get('/users', async (req: Request, res: Response) => {
+  try {
+    const users = await db`SELECT id, name, email, role, department FROM users ORDER BY name ASC`;
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
 });
 
 export default router;

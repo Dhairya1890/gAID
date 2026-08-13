@@ -42,6 +42,10 @@ const Documents: React.FC = () => {
   // View document state
   const [viewDoc, setViewDoc] = useState<KBDocument | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editContent, setEditContent] = useState('');
+  const [editTitle, setEditTitle] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => { fetchDocs(); }, []);
 
@@ -99,7 +103,6 @@ const Documents: React.FC = () => {
       setSelectedFile(null);
       setUploadMeta({ title: '', type: '', department: 'General' });
       await fetchDocs();
-      alert(`✅ Document uploaded and embedded successfully! (${result.characters?.toLocaleString()} characters processed)`);
     } catch (err: any) {
       setUploadError(err.message || 'Upload failed');
     } finally {
@@ -109,14 +112,43 @@ const Documents: React.FC = () => {
 
   const handleViewDoc = async (doc: KBDocument) => {
     setViewLoading(true);
+    setIsEditing(false);
     try {
       const full = await apiClient.getDocumentById(doc.id);
       setViewDoc(full);
+      setEditContent(full.content || '');
+      setEditTitle(full.title || '');
     } catch {
       setViewDoc(doc); // fall back to card data
+      setEditContent(doc.content || '');
+      setEditTitle(doc.title || '');
     } finally {
       setViewLoading(false);
     }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!viewDoc) return;
+    setSavingEdit(true);
+    try {
+      await apiClient.updateDocument(viewDoc.id, {
+        title: editTitle,
+        content: editContent
+      });
+      // Update local view
+      setViewDoc({ ...viewDoc, title: editTitle, content: editContent });
+      setIsEditing(false);
+      // Update main list
+      setDocuments(docs => docs.map(d => d.id === viewDoc.id ? { ...d, title: editTitle, content: editContent } : d));
+    } catch (err: any) {
+      alert(err.message || 'Failed to save changes');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDownload = (id: string) => {
+    window.open(apiClient.getDocumentDownloadUrl(id), '_blank');
   };
 
   const closeUploadModal = () => {
@@ -163,9 +195,14 @@ const Documents: React.FC = () => {
               </p>
               <p className="font-body-md text-body-md text-on-surface-variant/80 mt-xs mb-auto line-clamp-3">{(doc.content || '').substring(0, 150)}{doc.content?.length > 150 ? '...' : ''}</p>
               
-              <button className="mt-md bg-transparent text-primary border border-outline-variant font-label-md text-label-md w-full py-xs rounded hover:bg-primary/5 hover:border-primary transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => handleViewDoc(doc)}>
-                {viewLoading ? 'Loading...' : 'View Document'}
-              </button>
+              <div className="mt-md flex items-center gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                <button className="flex-1 bg-transparent text-primary border border-outline-variant font-label-md text-label-md py-xs rounded hover:bg-primary/5 hover:border-primary transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1 cursor-pointer" onClick={() => handleViewDoc(doc)}>
+                  {viewLoading ? 'Loading...' : 'View'}
+                </button>
+                <button className="flex-1 bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md py-xs rounded hover:bg-surface-variant transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1 cursor-pointer" onClick={() => handleDownload(doc.id)}>
+                  Download
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -275,22 +312,60 @@ const Documents: React.FC = () => {
           <div className="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm shadow-sm hover:shadow-md transition-shadow" style={{ maxWidth: '800px', width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header" style={{ marginBottom: '1rem', flexShrink: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
+                <div style={{ flex: 1, paddingRight: '1rem' }}>
                   <span className="font-label-sm text-label-sm px-2 py-1 bg-surface-variant text-on-surface-variant rounded uppercase font-bold tracking-wider" style={{ marginBottom: '0.5rem', display: 'inline-block' }}>
                     {getTypeIcon(viewDoc.type)} {viewDoc.type}
                   </span>
-                  <h3 style={{ margin: 0 }}>{viewDoc.title}</h3>
+                  
+                  {isEditing ? (
+                    <input 
+                      type="text" 
+                      className="w-full bg-surface-container-lowest border border-outline-variant rounded p-sm font-headline-sm text-on-surface mb-2 mt-1 focus:outline-none focus:border-primary"
+                      value={editTitle}
+                      onChange={e => setEditTitle(e.target.value)}
+                    />
+                  ) : (
+                    <h3 style={{ margin: 0 }}>{viewDoc.title}</h3>
+                  )}
+
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
                     {viewDoc.department} {viewDoc.source ? `· Source: ${viewDoc.source}` : ''} {viewDoc.created_at ? `· ${new Date(viewDoc.created_at).toLocaleString()}` : ''}
                   </p>
                 </div>
-                <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1" onClick={() => setViewDoc(null)} style={{ flexShrink: 0 }}>✕ Close</button>
+                
+                <div className="flex items-center gap-2 shrink-0">
+                  {!isEditing && (
+                    <>
+                      <button className="bg-transparent text-primary border border-primary/30 font-label-md text-label-md px-md py-xs rounded hover:bg-primary/5 transition-colors cursor-pointer inline-flex items-center gap-1" onClick={() => setIsEditing(true)}>
+                        <span className="material-symbols-outlined text-[16px]">edit</span> Edit
+                      </button>
+                      <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors cursor-pointer inline-flex items-center gap-1" onClick={() => handleDownload(viewDoc.id)}>
+                        <span className="material-symbols-outlined text-[16px]">download</span> Download
+                      </button>
+                    </>
+                  )}
+                  {isEditing && (
+                    <button className="bg-primary text-on-primary border-none font-label-md text-label-md px-md py-xs rounded hover:bg-primary-container transition-colors cursor-pointer inline-flex items-center gap-1" onClick={handleSaveEdit} disabled={savingEdit}>
+                      {savingEdit ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  )}
+                  <button className="bg-transparent text-on-surface-variant border border-outline-variant font-label-md text-label-md px-md py-xs rounded hover:bg-surface-variant hover:text-on-surface transition-colors cursor-pointer inline-flex items-center gap-1" onClick={() => setViewDoc(null)}>✕ Close</button>
+                </div>
               </div>
             </div>
-            <div className="flex-1 bg-surface-dim overflow-y-auto p-md rounded-b-lg">
-              <div className="bg-surface-container-lowest w-full shadow-sm border border-outline-variant p-md markdown-body h-full">
-                {viewDoc.content ? <ReactMarkdown>{viewDoc.content}</ReactMarkdown> : 'No content available.'}
-              </div>
+            
+            <div className="flex-1 bg-surface-dim overflow-y-auto p-md rounded-b-lg flex flex-col">
+              {isEditing ? (
+                <textarea 
+                  className="w-full h-full min-h-[400px] bg-surface-container-lowest border border-outline-variant rounded p-md font-mono text-body-md text-on-surface focus:outline-none focus:border-primary resize-none flex-1"
+                  value={editContent}
+                  onChange={e => setEditContent(e.target.value)}
+                />
+              ) : (
+                <div className="bg-surface-container-lowest w-full shadow-sm border border-outline-variant p-md markdown-body flex-1 h-full">
+                  {viewDoc.content ? <ReactMarkdown>{viewDoc.content}</ReactMarkdown> : 'No content available.'}
+                </div>
+              )}
             </div>
           </div>
         </div>

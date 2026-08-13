@@ -299,7 +299,17 @@ const Workspace: React.FC = () => {
                       <span className="font-label-sm text-label-sm text-on-surface font-bold">{step.agentName.charAt(0).toUpperCase() + step.agentName.slice(1)} Agent</span>
                       <span className="font-label-sm text-label-sm text-outline ml-auto">{(step.timeTakenMs ? step.timeTakenMs / 1000 : 0).toFixed(1)}s</span>
                     </div>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">{step.activity}</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mb-sm">{step.activity}</p>
+                    
+                    {/* Render actual output here only for Assistant or final Document agents */}
+                    {(step.output || step.streamedOutput) && (step.agentName.toLowerCase() === 'assistant' || step.agentName.toLowerCase() === 'document' || step.agentName.toLowerCase() === 'execution') && (
+                      <div className="mt-2 p-sm bg-surface-container border border-outline-variant rounded font-body-sm text-body-sm text-on-surface whitespace-pre-wrap overflow-x-auto max-h-[300px] overflow-y-auto">
+                        {typeof step.output === 'object' && step.output !== null
+                          ? (step.output.content || step.output.summary || JSON.stringify(step.output, null, 2))
+                          : (step.output || step.streamedOutput)}
+                      </div>
+                    )}
+
                     {step.toolsUsed && step.toolsUsed.length > 0 && (
                       <div className="mt-2 bg-surface-container-low p-2 rounded border border-outline-variant/50 font-label-sm text-label-sm text-on-surface-variant truncate flex gap-2">
                         <span className="material-symbols-outlined text-[14px]">build</span>

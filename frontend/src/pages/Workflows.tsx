@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAppStore } from '../store/app-store';
 
 interface TemplateStep {
   id: string;
@@ -25,8 +26,20 @@ const AVAILABLE_PROVIDERS = [
 ];
 
 const Workflows: React.FC = () => {
+  const { user } = useAppStore();
   const [templates, setTemplates] = useState<any[]>([]);
   const [isCreating, setIsCreating] = useState(false);
+  
+  const isAdmin = user?.role === 'Admin' || user?.role === 'Senior Officer' || user?.id === 'user-1';
+
+  if (!isAdmin) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full pt-20">
+        <h2 className="text-headline-lg font-headline-lg text-on-surface">Access Denied</h2>
+        <p className="text-body-md text-on-surface-variant mt-sm">You do not have permission to view or manage workflow templates.</p>
+      </div>
+    );
+  }
   
   // Form State
   const [name, setName] = useState('');
@@ -53,7 +66,7 @@ const Workflows: React.FC = () => {
     if (!name.trim()) newErrors.name = 'Template name is required';
     if (steps.length === 0) newErrors.steps = 'At least one agent step is required';
     
-    steps.forEach((step, index) => {
+    steps.forEach((step) => {
       if (!step.task.trim()) {
         newErrors[`step-${step.id}`] = 'Task description is required';
       }

@@ -4,6 +4,7 @@ import { SearchDocumentsTool } from "./implementations/search-documents";
 import { CreateDocumentTool } from "./implementations/create-document";
 import { ReadFileTool } from "./implementations/read-file";
 import { RequestApprovalTool } from "./implementations/request-approval";
+import { UpdateDocumentTool } from "./implementations/update-document";
 
 // Map custom tools to LangChain DynamicStructuredTools
 export const getLangchainTools = (context: any) => {
@@ -53,6 +54,20 @@ export const getLangchainTools = (context: any) => {
       }),
       func: async (input) => {
         const result = await RequestApprovalTool.execute(input, context);
+        return JSON.stringify(result);
+      },
+    }),
+    new DynamicStructuredTool({
+      name: UpdateDocumentTool.name,
+      description: UpdateDocumentTool.description,
+      schema: z.object({
+        id: z.string().describe("The ID of the document to edit"),
+        title: z.string().optional().describe("New title, if changing"),
+        content: z.string().optional().describe("New content of the document/CSV"),
+        tags: z.array(z.string()).optional().describe("New tags"),
+      }),
+      func: async (input) => {
+        const result = await UpdateDocumentTool.execute(input, context);
         return JSON.stringify(result);
       },
     })

@@ -4,7 +4,12 @@ import db from '../db/database';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const events = await db`SELECT * FROM audit_events ORDER BY timestamp DESC`;
+  const events = await db`
+    SELECT a.*, t.title AS task_title, t.status AS task_status
+    FROM audit_events a
+    LEFT JOIN tasks t ON t.id = a.task_id
+    ORDER BY a.timestamp DESC
+  `;
   res.json(events);
 });
 

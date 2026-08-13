@@ -25,28 +25,56 @@ function bufferEvent(event: any) {
 // Listen to all workflow events and buffer them
 workflowEvents.on('event', bufferEvent);
 
-router.get('/', async (_req, res) => {
-  const tasks = await db`SELECT * FROM tasks ORDER BY created_at DESC`;
+router.get('/', async (req: any, res) => {
+  const userId = req.userId || 'user-1';
+
+  // Fetch the requesting user's department
+  const users = await db`SELECT department_id, role FROM users WHERE id = ${userId}`;
+  const user = users[0];
+
+  const isAdmin = user?.role === 'Admin' || user?.role === 'Senior Officer';
+
+  // Admins see all tasks; regular users see only their department's tasks
+  const tasks = isAdmin
+    ? await db`
+        SELECT t.*, d.name AS department_name
+        FROM tasks t
+        LEFT JOIN departments d ON d.id = t.department_id
+        ORDER BY t.created_at DESC
+      `
+    : await db`
+        SELECT t.*, d.name AS department_name
+        FROM tasks t
+        LEFT JOIN departments d ON d.id = t.department_id
+        WHERE t.user_id = ${userId}
+        ORDER BY t.created_at DESC
+      `;
+
   res.json(tasks);
 });
 
-router.post('/', async (req, res) => {
+router.post('/', async (req: any, res) => {
   try {
     const { title, description } = req.body;
     const taskDescription = description || title || '';
     const taskTitle = title || taskDescription.substring(0, 100);
     const taskId = uuidv4();
+    const userId = req.userId || 'user-1';
+
+    // Look up submitting user's department
+    const users = await db`SELECT department_id FROM users WHERE id = ${userId}`;
+    const departmentId = users[0]?.department_id || null;
 
     await db`
-      INSERT INTO tasks (id, user_id, title, description, status)
-      VALUES (${taskId}, 'user-1', ${taskTitle}, ${taskDescription}, 'pending')
+      INSERT INTO tasks (id, user_id, title, description, status, department_id)
+      VALUES (${taskId}, ${userId}, ${taskTitle}, ${taskDescription}, 'pending', ${departmentId})
     `;
 
-    // Start workflow — runs asynchronously, events will be buffered
-    const workflowId = await workflowEngine.startWorkflow(taskId, 'user-1', taskDescription);
+    // Start workflow — passes department context for scoped KB search
+    const workflowId = await workflowEngine.startWorkflow(taskId, userId, taskDescription, departmentId);
 
     res.json({
-      task: { id: taskId, title: taskTitle, status: 'pending', workflow_id: workflowId },
+      task: { id: taskId, title: taskTitle, status: 'pending', workflow_id: workflowId, department_id: departmentId },
       workflowId
     });
   } catch (error) {
